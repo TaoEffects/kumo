@@ -4,9 +4,9 @@ un petit navigateur tout doux, basé sur Firefox : une seule barre et un chat su
 
 ![Kumo sur Mac et sur iPad](docs/1-kumo.jpg)
 
-## Ce qu'il a
+## ses atouts
 
-- **Une barre simple:** clique sur l'onglet ouvert pour chercher ou écrire une adresse.
+- **une barre simple:** clique sur l'onglet ouvert pour chercher ou écrire une adresse.
 - **thèmes stylés:** (nuit, ambre, sauge, violette), en clair et en sombre, et six chats.
 - **uBlock Origin** et **10ten** préinstallés, pour comprendre un mot japonais en passant dessus.
 - **onglets intelligents:** même site côte à côte, en paquet quand ça se serre (ils reviennent toujours à l'ouverture)
