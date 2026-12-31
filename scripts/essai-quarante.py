@@ -1,0 +1,8 @@
+import sys,json; sys.path.insert(0,sys.path[0]); from pilote import Kumo
+W="""const att=ms=>new Promise(r=>setTimeout(r,ms)); const clic=(e,dx)=>{const b=e.getBoundingClientRect(),x=b.x+(dx??b.width/2),y=b.y+b.height/2;for(const [t,n] of [['mousemove',0],['mousedown',1],['mouseup',1]])window.synthesizeMouseEvent(t,x,y,{button:0,buttons:t=='mousedown'?1:0,clickCount:n},{})};const vus=()=>[...gBrowser.tabs].filter(t=>t.getBoundingClientRect().width>0).map(t=>t.label+' '+Math.round(t.getBoundingClientRect().width)+' '+(t.querySelector('.k-nombre')?.textContent||''));"""
+with Kumo(2860, garder=True) as k:
+    p=lambda n,c: print(n,json.dumps(k.js(W+c),ensure_ascii=False),flush=True)
+    k.js(W+"window.resizeTo(1280,800);window.moveTo(200,120);Services.prefs.setCharPref('kumo.theme','nuit');Cc['@mozilla.org/widget/macdocksupport;1'].getService(Ci.nsIMacDockSupport).activateApplication(true);window.focus();await att(500)")
+    p("7 onglets","for(const x of ['Zero no Tsukaima','Suzumiya Haruhi','Air'])gBrowser.addTrustedTab('http://anime.localhost:8941/'+x);gBrowser.addTrustedTab('http://boutique.localhost:8941/Carte microSD');for(const x of ['Osananajimi','Clannad'])gBrowser.addTrustedTab('http://anime.localhost:8941/'+x);await att(2500);return vus()")
+    p("40 onglets","for(let i=0;i<34;i++)gBrowser.addTrustedTab('http://anime.localhost:8941/Anime '+(34-i));gBrowser.addTrustedTab('http://boutique.localhost:8941/Lunettes AR');await att(4500);return vus()")
+    p("liste","clic(document.querySelector('.k-nombre'),8);await att(900);const r=document.getElementById('k-menu-pile');return [r?.state,r?.querySelectorAll('.k-ligne').length,[...r.querySelectorAll('.k-ligne span')].slice(0,5).map(x=>x.textContent)]")

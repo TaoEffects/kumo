@@ -1,0 +1,28 @@
+html { font-size: clamp(12px, 1.95vh, 20px); @media -moz-pref("kumo.leger") { font-size: clamp(15px, 2.4vh, 20px); } }
+body { min-height: 100vh; display: grid; place-items: center; overflow: hidden; }
+main { display: flex; flex-direction: column; align-items: center; width: min(560px, 88vw); padding-bottom: 5vh; }
+.chat { width: 13rem; height: 13rem; object-fit: contain; animation: pose .7s var(--doux) both; }
+/* Le gros plan lilas n'a pas de bas : il se fond dans la page. */
+.chat[data-chat="B4"] { mask: radial-gradient(ellipse 55% 58% at 50% 36%, #000 66%, transparent 98%); }
+h1 { font-size: 3.875rem; line-height: 1; margin: 2px 0 1.875rem; animation: monte .5s var(--doux) .04s both; }
+form { box-sizing: border-box; width: 100%; height: 3.625rem; border-radius: 1.8125rem; display: flex; align-items: center; gap: 0.8125rem; padding: 0 1.375rem; animation: monte .5s var(--doux) .08s both; }
+form > svg, nav svg { width: 1.3125rem; height: 1.3125rem; flex: none; fill: none; stroke: var(--k-accent); stroke-width: 1.5; stroke-linecap: round; }
+form > span { position: relative; flex: 1; font-size: 1.125rem; }
+input { width: 100%; box-sizing: border-box; border: 0; padding: 0.375rem 0; background: none; outline: 0; color: inherit; font: 400 1.125rem/1.4 var(--sans); }
+input::placeholder { color: var(--k-encre2); opacity: .8; }
+input::selection { background: color-mix(in srgb, var(--k-accent) 38%, transparent); }
+nav { display: flex; gap: .4rem; margin-top: 1.7rem; animation: monte .5s var(--doux) .12s both; }
+nav > a { display: flex; flex-direction: column; align-items: center; gap: .55rem; width: 6.4rem; padding: .7rem 0 .5rem; color: var(--k-encre2); text-decoration: none; font: 450 1.06rem/1.2 var(--serif); transition: color .2s; }
+nav > a > b { width: 3.7rem; height: 3.7rem; border-radius: 1.35rem; display: grid; place-items: center; font: 450 1.6rem/1 var(--serif); color: var(--k-encre); transition: transform .4s var(--doux), background-color .25s; }
+nav > a > b > svg { width: 1.95rem; height: 1.95rem; stroke: var(--k-accent); stroke-width: 1.35; stroke-linejoin: round; }
+nav > a:is(:hover, :focus-visible) { color: var(--k-encre); outline: 0; & > b { transform: translateY(-.2rem); background-color: color-mix(in srgb, var(--k-lentille) 70%, transparent); } }
+nav > a:focus-visible > b { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+nav > a:active > b { transform: scale(.94); transition-duration: .06s; }
+body > p { position: fixed; bottom: 1.25rem; margin: 0; font: 400 1rem "Hiragino Mincho ProN", serif; color: var(--k-encre2); opacity: .6; }
+@media (max-height: 560px) { .chat { width: 7.5rem; height: 7.5rem; } h1 { margin-bottom: 1.125rem; } body > p { display: none; } }
+@keyframes monte { from { opacity: 0; transform: translateY(0.75rem); } }
+@keyframes pose { from { opacity: 0; transform: translateY(1rem) scale(.94); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+
+/* Vrais logos des sites : pleine tuile s'ils sont fournis, posés au milieu sinon. */
+nav > a > b { overflow: clip; & > img { width: 2rem; height: 2rem; object-fit: contain; border-radius: .4rem; } &.plein { background: none; box-shadow: 0 3px 8px -3px rgb(0 0 0 / .4); &::before, &::after { display: none; } & > img { width: 100%; height: 100%; border-radius: inherit; } } }

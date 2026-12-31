@@ -1,0 +1,26 @@
+/* Commun aux pages de Kumo. */
+@import url("chrome://kumo/content/themes.css");
+@font-face { font-family: "Newsreader Kumo"; src: url("chrome://kumo/content/Newsreader.ttf"); font-weight: 200 800; }
+:root { --serif: "Newsreader Kumo", "Hiragino Mincho ProN", serif; --sans: system-ui, "Hiragino Sans", sans-serif; --doux: cubic-bezier(.22, 1, .36, 1); }
+html { min-height: 100%; background:
+  radial-gradient(70vw 60vh at 12% -12%, rgb(var(--k-teinte) / calc(var(--k-halo) * .62)), transparent),
+  radial-gradient(60vw 50vh at 62% -20%, rgb(var(--k-teinte2) / calc(var(--k-halo) * .34)), transparent),
+  radial-gradient(60vw 60vh at 104% 108%, rgb(var(--k-teinte3) / calc(var(--k-halo) * .3)), transparent), var(--k-fond) fixed; }
+body { margin: 0; color: var(--k-encre); font: 400 .97rem/1.45 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 450; margin: 0; letter-spacing: -.01em; }
+h1 i { color: var(--k-accent); font-style: normal; }
+/* Le même verre dépoli que la barre. */
+.verre { background: radial-gradient(80% 160% at 18% -50%, rgb(var(--k-lumiere) / .16), transparent), color-mix(in srgb, var(--k-masse) 58%, transparent);
+  box-shadow: inset 0 1px 2px rgb(var(--k-lumiere) / .34), inset 0 0 10px rgb(var(--k-lumiere) / .1), 0 18px 40px -24px rgb(0 0 0 / .5); }
+.k-curseur { position: absolute; left: 0; top: 0; width: 2px; height: 1.25em; margin-top: -.625em; border-radius: 1px; background: var(--k-accent); opacity: 0; pointer-events: none; will-change: transform; }
+.k-curseur[vu] { opacity: 1; }
+.k-curseur.cligne { transition: opacity .16s; }
+.k-curseur[vu].creux { opacity: 0; }
+input[k-plume] { caret-color: transparent; }
+
+/* Version légère : couleurs pleines, rien qui bouge. */
+@media -moz-pref("kumo.leger") {
+  html { background: linear-gradient(to bottom, color-mix(in oklab, rgb(var(--k-teinte)) 16%, var(--k-fond)), var(--k-fond) 60%) fixed; }
+  .verre { background: color-mix(in srgb, var(--k-masse) 66%, var(--k-fond)); box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--k-lumiere)) 14%, var(--k-masse)); }
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,0 +1,42 @@
+/* Pages internes (réglages, extensions, téléchargements, historique) : couleurs et arrondis de Kumo, sans le superflu. */
+@font-face { font-family: "Newsreader Kumo"; src: url("chrome://kumo/content/Newsreader.ttf"); font-weight: 200 800; }
+:root {
+  --color-accent-primary: var(--k-accent) !important; --color-accent-primary-hover: var(--k-accent) !important; --color-accent-primary-active: var(--k-accent) !important;
+  --background-color-canvas: var(--k-fond) !important; --background-color-box: color-mix(in srgb, var(--k-masse) 34%, var(--k-carte)) !important; --card-background-color: color-mix(in srgb, var(--k-masse) 34%, var(--k-carte)) !important;
+  --text-color: var(--k-encre) !important; --text-color-deemphasized: var(--k-encre2) !important; --link-color: var(--k-accent) !important; --link-color-hover: var(--k-accent) !important;
+  --input-text-background-color: rgb(from var(--k-encre) r g b / .06) !important;
+  --border-radius-small: 12px !important; --border-radius-medium: 16px !important; --border-radius-large: 22px !important; --card-border-radius: 22px !important; --button-border-radius: 18px !important;
+  --button-text-color-primary: var(--k-fond) !important; --button-text-color-primary-hover: var(--k-fond) !important; --button-text-color-primary-active: var(--k-fond) !important;
+    --focus-outline-color: var(--k-accent) !important;
+}
+:root, body { background:
+  radial-gradient(620px circle at 12% -4%, rgb(var(--k-teinte) / calc(var(--k-halo) * .45)), transparent),
+  radial-gradient(560px circle at 100% 0, rgb(var(--k-teinte3) / calc(var(--k-halo) * .25)), transparent), var(--k-fond) fixed !important; }
+body { background: none !important; color: var(--k-encre) !important; }
+h1, h2 { font-family: "Newsreader Kumo", "Hiragino Mincho ProN", serif !important; font-weight: 480 !important; }
+
+/* Même respiration que le menu trois points : lignes hautes, coins ronds, panneau en verre dépoli. */
+:root { --space-medium: 15px !important; --space-large: 22px !important; --space-xlarge: 30px !important; --font-size-root: 15.5px !important; font-size: 15.5px !important; }
+#categories {
+  --page-nav-heading-logo-size: 0px !important; --page-nav-gap: 12px !important; --page-nav-button-gap: 2px !important; --page-nav-margin-block-start: 8px !important; --page-nav-hr-background-color: rgb(from var(--k-encre) r g b / .1) !important;
+  box-sizing: border-box; width: 292px !important; height: fit-content !important; max-height: calc(100vh - 36px); margin: 18px 34px 18px 18px !important; padding: 8px !important; border: 0 !important; border-radius: 26px; top: 18px !important;
+  background: radial-gradient(90% 60% at 20% -10%, rgb(255 255 255 / .1), transparent), color-mix(in srgb, var(--k-masse) 62%, transparent);
+  box-shadow: inset 0 1px 2px rgb(var(--k-lumiere) / .3), inset 0 0 10px rgb(var(--k-lumiere) / .1), 0 14px 30px -18px rgb(0 0 0 / .4);
+}
+moz-page-nav-button { --page-nav-button-indicator-width: 0px !important; --page-nav-button-indicator-color: var(--k-encre) !important; --page-nav-button-border-radius: 18px !important; --page-nav-button-padding: 11px 14px !important;
+  --page-nav-button-background-color-selected: color-mix(in srgb, var(--k-lentille) 80%, transparent) !important; --page-nav-button-background-color-hover: rgb(from var(--k-encre) r g b / .075) !important; --icon-color: var(--k-accent) !important; }
+/* Tout au centre, pas collé en haut à gauche. */
+#preferences-stack, #preferences-body { justify-content: center; }
+.main-content { margin-inline: 0 !important; }
+setting-pane, .pane-container { width: min(100%, 720px) !important; max-width: 720px !important; margin-inline: auto !important; }
+moz-page-header { font-family: "Newsreader Kumo", "Hiragino Mincho ProN", serif !important; --font-weight-heading: 450; --font-size-xlarge: 30px; --font-size-heading-xlarge: 30px; }
+setting-group { margin-block-end: 6px; }
+#search-container { background: none !important; }
+
+/* ---- Réglages : retirés ---- */
+#category-sync, #category-ai-features, #category-experimental, #category-more-from-mozilla, #category-general, #helpButton, #category-about-firefox,
+#policies-container-content, setting-pane::part(promo),
+setting-group:is([groupid="defaultBrowserHome"], [groupid="searchShortcuts"], [groupid="firefoxSuggest"], [groupid="browserTheme"], [groupid="relatedSettings"], [groupid="browserLayout"], [groupid="recommendations"], [groupid="dataCollection"], [groupid="support"]) { display: none !important; }
+
+/* ---- Extensions : retirés ---- */
+recommended-addon-list, recommended-themes-section, recommended-footer, .category[name="discover"], .category[name="mlmodel"], #category-discover, [name="addons://discover/"], [name="addons://list/mlmodel"] { display: none !important; }

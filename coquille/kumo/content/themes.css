@@ -1,0 +1,16 @@
+/* Les thèmes de Kumo. Le réglage kumo.theme choisit la couleur, le mode clair ou sombre suit le système ou kumo.mode. */
+:root {
+  --k-fond: #f3eee4; --k-carte: #fffaf1; --k-encre: #2a241c; --k-encre2: #6a5f51; --k-accent: #9e461a; --k-masse: #f6dcc2; --k-lentille: #fff6ea; --k-champ: #fffdf8;
+  --k-teinte: 240 156 88; --k-teinte2: 236 112 120; --k-teinte3: 250 205 120; --k-halo: .5; --k-lumiere: 255 255 255; --k-nuit: 0;
+  @media -moz-pref("kumo.theme", "sauge") { --k-accent: #316346; --k-masse: #cbdac8; --k-lentille: #f3f9f0; --k-teinte: 104 186 142; --k-teinte2: 92 170 186; --k-teinte3: 206 204 120; }
+  @media -moz-pref("kumo.theme", "violette") { --k-accent: #6941b9; --k-masse: #dccff0; --k-lentille: #f8f3ff; --k-teinte: 145 97 244; --k-teinte2: 232 120 190; --k-teinte3: 110 130 250; }
+  @media -moz-pref("kumo.theme", "nuit") { --k-fond: #eaf0fa; --k-carte: #fbfcff; --k-encre: #1b2342; --k-encre2: #56607f; --k-accent: #3b57c4; --k-masse: #c9daee; --k-lentille: #f4f9ff; --k-champ: #fff;
+    --k-teinte: 98 132 255; --k-teinte2: 168 130 246; --k-teinte3: 120 214 240; }
+  @media (prefers-color-scheme: dark) {
+    --k-fond: #15120e; --k-carte: #302a23; --k-encre: #f3eadb; --k-encre2: #c3b7a5; --k-accent: #fcc18a; --k-masse: #4b3a2b; --k-lentille: #7a5d42; --k-champ: #3a2f25; --k-halo: .42; --k-lumiere: 255 236 208; --k-nuit: 1;
+    @media -moz-pref("kumo.theme", "sauge") { --k-carte: #272c25; --k-accent: #b1ddb8; --k-masse: #334239; --k-lentille: #556c5b; --k-champ: #2c362d; --k-lumiere: 226 245 222; }
+    @media -moz-pref("kumo.theme", "violette") { --k-carte: #2b2631; --k-accent: #c6aaff; --k-masse: #3f3453; --k-lentille: #665388; --k-champ: #342c40; --k-lumiere: 235 222 255; }
+    @media -moz-pref("kumo.theme", "nuit") { --k-fond: #0b1026; --k-carte: #1a2146; --k-encre: #f4f0e6; --k-encre2: #aeb6d6; --k-accent: #8fd8f0; --k-masse: #27326a; --k-lentille: #4557ab; --k-champ: #242c5a;
+      --k-teinte: 74 98 240; --k-teinte2: 140 88 224; --k-teinte3: 70 180 226; --k-lumiere: 214 226 255; }
+  }
+}

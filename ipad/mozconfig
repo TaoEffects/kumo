@@ -1,0 +1,21 @@
+# Firefox 162 pour Apple A8X (ARMv8.0, sans LSE/JSCVT/DotProd/CRC32)
+ac_add_options --enable-application=browser
+ac_add_options --target=aarch64-apple-darwin
+ac_add_options --disable-bootstrap
+ac_add_options --without-wasm-sandboxed-libraries
+ac_add_options --enable-release
+ac_add_options --enable-optimize="-O2"
+ac_add_options --disable-debug
+ac_add_options --disable-debug-symbols
+ac_add_options --disable-tests
+ac_add_options --disable-crashreporter
+ac_add_options --disable-updater
+ac_add_options --enable-strip
+ac_add_options --with-branding=browser/branding/unofficial
+export CFLAGS="-mcpu=apple-a8"
+export CXXFLAGS="-mcpu=apple-a8"
+export RUSTFLAGS="-C target-cpu=apple-a8"
+mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/../obj-pgo
+mk_add_options MOZ_MAKE_FLAGS="-j6"
+ac_add_options --enable-profile-use
+export LLVM_PROFDATA=/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/llvm-profdata

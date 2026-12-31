@@ -1,0 +1,12 @@
+/* Petites fenêtres de Firefox : messages des sites, confirmations, réglages détaillés. */
+@font-face { font-family: "Newsreader Kumo"; src: url("chrome://kumo/content/Newsreader.ttf"); font-weight: 200 800; }
+:root {
+  --background-color-canvas: var(--k-carte) !important; --background-color-box: color-mix(in srgb, var(--k-masse) 40%, var(--k-carte)) !important; --text-color: var(--k-encre) !important; --link-color: var(--k-accent) !important;
+  --color-accent-primary: var(--k-accent) !important; --button-border-radius: 18px !important; --border-radius-small: 12px !important; --border-radius-medium: 16px !important; --focus-outline-color: var(--k-accent) !important;
+  --button-background-color-primary: var(--k-accent) !important; --button-text-color-primary: var(--k-fond) !important; --button-background-color-primary-hover: color-mix(in srgb, var(--k-accent) 88%, #fff) !important; --button-text-color-primary-hover: var(--k-fond) !important;
+  background: linear-gradient(to bottom, rgb(var(--k-lumiere) / .08), transparent 40%), var(--k-carte) !important; color: var(--k-encre) !important; font: 400 15px/1.45 system-ui, "Hiragino Sans", sans-serif !important;
+}
+dialog, body, .dialog-content-box { background: none !important; color: var(--k-encre) !important; }
+#infoTitle, .titleText, h1, h2 { font: 480 20px/1.3 "Newsreader Kumo", "Hiragino Mincho ProN", serif !important; }
+.dialog-button { border-radius: 18px !important; min-height: 36px !important; }
+input:not([type="checkbox"], [type="radio"]) { border-radius: 16px !important; padding: 8px 14px !important; }

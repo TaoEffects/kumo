@@ -1,0 +1,342 @@
+/* Kumo : une seule barre, en verre dépoli. Les couleurs viennent de themes.css. */
+@font-face { font-family: "Newsreader Kumo"; src: url("chrome://kumo/content/Newsreader.ttf"); font-weight: 200 800; }
+
+:root {
+  --k-h: 58px; --k-o: 46px; --k-creux: 6px; --k-marge: 8px;
+  --k-serif: "Newsreader Kumo", "Hiragino Mincho ProN", serif;
+  --k-sans: system-ui, "Hiragino Sans", sans-serif;
+  --k-doux: cubic-bezier(.22, 1, .36, 1);
+  --k-trait: rgb(from var(--k-encre) r g b / .1);
+  --k-survol: rgb(from var(--k-encre) r g b / .075);
+  --k-bord: rgb(from var(--k-accent) r g b / .26);
+  --k-eclat: rgb(var(--k-lumiere) / .9);
+  --k-ombre: rgb(60 40 15 / .17);
+  @media (prefers-color-scheme: dark) { --k-eclat: rgb(var(--k-lumiere) / .24); --k-ombre: rgb(0 0 0 / .42); }
+
+  --panel-background-color: var(--k-carte) !important; --panel-text-color: var(--k-encre) !important;
+  --panel-border-color: var(--k-bord) !important; --panel-border-radius: 18px !important;
+  --arrowpanel-background: var(--k-carte) !important; --arrowpanel-color: var(--k-encre) !important;
+  --arrowpanel-border-color: var(--k-bord) !important; --arrowpanel-border-radius: 18px !important;
+  --toolbar-field-background-color: transparent !important; --toolbar-field-color: var(--k-encre) !important;
+  --toolbar-field-background-color-focus: var(--k-champ) !important; --toolbar-field-color-focus: var(--k-encre) !important;
+  --toolbar-field-border-color: transparent !important; --toolbar-field-border-color-focus: transparent !important;
+  --urlbarView-highlight-background: var(--k-survol) !important; --urlbarView-highlight-color: var(--k-encre) !important;
+  --urlbarView-background-color-selected: var(--k-lentille) !important; --urlbarView-text-color-selected: var(--k-encre) !important;
+  --urlbarview-background-color-selected: var(--k-lentille) !important; --urlbarview-text-color-selected: var(--k-encre) !important;
+  --link-color: var(--k-accent) !important; --color-accent-primary: var(--k-accent) !important;
+  --button-background-color-primary: var(--k-accent) !important; --button-background-color-primary-hover: color-mix(in srgb, var(--k-accent) 88%, #fff) !important;
+  --button-background-color-primary-active: color-mix(in srgb, var(--k-accent) 80%, #000) !important; --button-text-color-primary: var(--k-fond) !important;
+  --button-text-color-primary-hover: var(--k-fond) !important; --button-text-color-primary-active: var(--k-fond) !important;
+}
+
+/* Le cadre : une seule couleur douce qui glisse d'un bord à l'autre, sans tache ni cassure. */
+body {
+  background: linear-gradient(100deg,
+    color-mix(in oklab, rgb(var(--k-teinte)) 26%, var(--k-fond)), color-mix(in oklab, rgb(var(--k-teinte2)) 20%, var(--k-fond)) 50%, color-mix(in oklab, rgb(var(--k-teinte3)) 22%, var(--k-fond))) !important;
+}
+
+/* ---- La barre ---- */
+#navigator-toolbox {
+  position: relative; background: none !important; border: 0 !important; color: var(--k-encre) !important;
+  padding: var(--k-marge) var(--k-marge) 0 !important; -moz-window-dragging: drag;
+}
+#toolbar-menubar, #PersonalToolbar { display: none !important; }
+/* La couleur de la page, très diffuse, seulement à l'intérieur du verre. */
+#k-lueur {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: clip; border-radius: inherit;
+  /* Déjà floue quand elle arrive ici : un filtre CSS serait recalculé à chaque image. */
+  & > canvas { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleY(-1); opacity: 0; transition: opacity .6s ease-in-out; }
+  & > canvas[vu] { opacity: .3; @media (prefers-color-scheme: dark) { opacity: .34; } }
+}
+/* Verre dépoli façon dos d'iPhone 15 : la couleur est dans la masse, la lumière est diffuse, les bords sont satinés. Aucun grain. */
+#TabsToolbar {
+  box-sizing: border-box; flex: none !important; height: var(--k-h) !important; min-height: var(--k-h) !important; padding: 0 7px 0 6px !important;
+  border-radius: calc(var(--k-h) / 2); color: var(--k-encre) !important; position: relative; overflow: clip;
+  background:
+    linear-gradient(to bottom, rgb(255 255 255 / .42), rgb(255 255 255 / .06) 70%),
+    color-mix(in srgb, var(--k-masse) 72%, transparent) !important;
+  box-shadow: 0 14px 30px -16px var(--k-ombre), 0 2px 6px -2px var(--k-ombre);
+  @media (prefers-color-scheme: dark) {
+    background:
+      linear-gradient(to bottom, rgb(var(--k-lumiere) / .1), rgb(var(--k-lumiere) / .015) 75%),
+      color-mix(in srgb, var(--k-masse) 74%, transparent) !important;
+  }
+}
+.k-verre { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  box-shadow: inset 0 1px 2px rgb(255 255 255 / .8), inset 0 0 9px rgb(255 255 255 / .4), inset 0 -1px 2px rgb(var(--k-teinte) / .3);
+  @media (prefers-color-scheme: dark) { box-shadow: inset 0 1px 2px rgb(var(--k-lumiere) / .3), inset 0 0 10px rgb(var(--k-lumiere) / .1), inset 0 -1px 2px rgb(0 0 0 / .28); } }
+/* La lumière suit la souris, large et douce, avec un bord qui s'éclaire à peine. */
+.k-reflet { position: absolute; left: -190px; top: calc(50% - 95px); width: 380px; height: 190px; pointer-events: none; will-change: transform; }
+#k-reflet { z-index: 0; opacity: 0; transition: opacity .45s; background: radial-gradient(closest-side, rgb(var(--k-lumiere) / .16), transparent); }
+#k-lisere { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: 3; pointer-events: none; overflow: clip; opacity: 0; transition: opacity .45s;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  & > .k-reflet { background: radial-gradient(closest-side, rgb(var(--k-lumiere) / .55), transparent); } }
+#TabsToolbar:hover > :is(#k-reflet, #k-lisere) { opacity: 1; }
+
+#TabsToolbar > .titlebar-spacer, #TabsToolbar .private-browsing-indicator-with-label, #ai-window-toggle,
+#firefox-view-button, #new-tab-button, #alltabs-button, #tabs-newtab-button, #vertical-tabs-newtab-button,
+#TabsToolbar .content-analysis-indicator { display: none !important; }
+#TabsToolbar .toolbar-items { align-items: center !important; height: 100%; position: relative; min-width: 0; z-index: 1; }
+#TabsToolbar-customization-target { min-width: 0; align-items: center; height: 100%; }
+#TabsToolbar .titlebar-buttonbox-container { height: 100%; padding-inline-end: 6px; z-index: 1; }
+
+.k-groupe { display: flex; align-items: center; align-self: center; height: 44px; margin: 0; gap: 0; flex: none; position: relative; z-index: 2; }
+.k-bouton {
+  appearance: none; border: 0; margin: 0; padding: 0; width: 42px; height: 42px; border-radius: 21px; flex: none;
+  display: grid; place-items: center; background: transparent; color: var(--k-encre); position: relative;
+  -moz-window-dragging: no-drag; transition: background-color .22s, opacity .3s;
+  & > svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+    transition: transform .42s var(--k-doux), opacity .22s; }
+  &:hover { background: var(--k-survol); transition-duration: .08s, .3s; }
+  &:active > :is(svg, b) { transform: scale(.84) !important; transition-duration: .07s; }
+  &:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -3px; }
+  &[aria-disabled="true"] { opacity: .28; pointer-events: none; }
+  &[aria-expanded="true"] { background: var(--k-survol); }
+}
+#k-recharger { & > svg { grid-area: 1 / 1; }
+  & > .k-stop { opacity: 0; transform: scale(.6); }
+  &[occupe] > .k-stop { opacity: 1; transform: none; }
+  &[occupe] > .k-tour { opacity: 0; transform: scale(.6); } }
+
+/* ---- Les onglets ----
+   Ils prennent la largeur de leur contenu. Firefox les range d'un coup ; barre.js les fait glisser (translate et clip-path). */
+#k-piste { position: absolute; top: 0; bottom: 0; left: 0; z-index: 0; pointer-events: none; overflow: clip; border-radius: calc(var(--k-o) / 2); }
+#k-lentille {
+  position: absolute; left: 0; top: var(--k-creux); height: var(--k-o); border-radius: calc(var(--k-o) / 2); overflow: clip; will-change: transform, width; box-shadow: 0 3px 8px -3px var(--k-ombre), 0 0 2px var(--k-ombre);
+  background: linear-gradient(to bottom, rgb(255 255 255 / .35), transparent 80%), color-mix(in srgb, var(--k-lentille) 78%, transparent);
+  @media (prefers-color-scheme: dark) { background: linear-gradient(to bottom, rgb(var(--k-lumiere) / .1), transparent 80%), color-mix(in srgb, var(--k-lentille) 72%, transparent); }
+  & > i { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; opacity: 0; transition: opacity .4s; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .2), transparent); }
+  &[occupe] > i { opacity: 1; animation: k-passe 1.5s cubic-bezier(.45, 0, .35, 1) infinite; }
+}
+@keyframes k-passe { from { transform: translateX(-110%); } to { transform: translateX(330%); } }
+
+#tabbrowser-tabs {
+  --tab-min-height: var(--k-o) !important; --tab-block-margin: 0px !important; min-height: 0 !important; height: var(--k-o); margin: 0 6px !important;
+  position: relative; z-index: 1; border: 0 !important; padding: 0 !important;
+  &::before, &::after { display: none !important; }
+}
+#tabbrowser-arrowscrollbox { margin: 0 !important; &::part(scrollbutton-up), &::part(scrollbutton-down), &::part(overflow-start-indicator), &::part(overflow-end-indicator) { display: none !important; } }
+#tabbrowser-arrowscrollbox[overflowing] { mask-image: linear-gradient(to right, transparent, #000 14px calc(100% - 14px), transparent); }
+/* L'onglet qu'on déplace passe au-dessus des autres, avec un fond plein : les noms ne se mélangent pas. */
+.tabbrowser-tab[k-prise] { z-index: 4 !important; position: relative; & .tab-background { transition: none !important; background: linear-gradient(to bottom, rgb(255 255 255 / .35), transparent 80%), color-mix(in srgb, var(--k-lentille) 78%, var(--k-masse)) !important;
+  @media (prefers-color-scheme: dark) { background: linear-gradient(to bottom, rgb(var(--k-lumiere) / .1), transparent 80%), color-mix(in srgb, var(--k-lentille) 72%, var(--k-masse)) !important; }
+  @media -moz-pref("kumo.leger") { background: linear-gradient(to bottom, color-mix(in srgb, #fff 9%, var(--l-bulle)), var(--l-bulle) 70%) !important; } } }
+.tabbrowser-tab[k-dehors] { opacity: .55; }
+#k-lentille { transition: box-shadow .2s; &[k-prise] { box-shadow: 0 8px 16px -5px var(--k-ombre), 0 0 3px var(--k-ombre); } }
+/* Le + juste après le dernier onglet. */
+#k-plus[suit] { position: absolute; left: 0; top: calc(50% - 21px); z-index: 2; }
+:root[k-plus-suit] #tabbrowser-tabs { margin-inline-end: 50px !important; }
+#pinned-tabs-container { margin: 0 !important; padding: 0 !important; }
+.tabbrowser-tab {
+  padding-inline: 0 !important; -moz-window-dragging: no-drag;
+  &:not([pinned]) { transition: max-width 1ms !important; margin-inline-end: var(--k-ecart, 0px) !important; }
+  &[k-cache] { display: none !important; }
+  &:not([pinned])[fadein] { flex: 0 1 auto !important; min-width: 84px !important; max-width: 220px !important; }
+  &:not([pinned])[fadein][selected] { flex-shrink: 0 !important; min-width: 0 !important; max-width: min(420px, var(--k-bande, 420px)) !important; }
+  &[pinned] { width: 46px; }
+  /* Fermeture : l'onglet sort de la file et s'efface pendant que les autres glissent. */
+  &[k-part] { position: absolute !important; left: var(--k-g); top: 0; height: var(--k-o); min-width: var(--k-l) !important; visibility: visible !important; pointer-events: none; z-index: -1;
+    opacity: 0; scale: .94; transition: max-width .16s, opacity .14s, scale .16s !important; }
+}
+.tab-background { background: transparent !important; box-shadow: none !important; outline: 0 !important; border: 0 !important; border-radius: calc(var(--k-o) / 2) !important; margin: 0 !important; transition: background-color .25s; }
+.tabbrowser-tab:not([selected]):hover .tab-background { background: var(--k-survol) !important; transition-duration: .08s; }
+.tabbrowser-tab[multiselected]:not([selected]) .tab-background { background: color-mix(in srgb, var(--k-lentille) 45%, transparent) !important; }
+.tab-context-line, .tab-loading-burst, .tab-group-line { display: none !important; }
+.tab-content { padding: 0 14px !important; color: var(--k-encre2) !important; transition: color .25s; }
+.tabbrowser-tab[selected] .tab-content { color: var(--k-encre) !important; padding-inline-end: 8px !important; }
+.tabbrowser-tab[pinned] .tab-content { padding: 0 13px !important; }
+.tab-icon-image, .tab-icon-stack, .tab-throbber, .tab-icon-pending { width: 20px !important; height: 20px !important; }
+.tab-icon-image, .tab-throbber, .tab-icon-pending { margin-inline-end: 0 !important; }
+.tab-icon-image { border-radius: 5px; }
+.tab-icon-stack { margin-inline-end: 10px !important; }
+.tabbrowser-tab[pinned] .tab-icon-stack { margin: 0 !important; }
+.tab-label-container { min-width: 0; height: var(--k-o) !important; position: relative; mask-image: none !important; display: block !important; opacity: 1 !important; }
+.tabbrowser-tab[selected] .tab-label-container { min-width: min(var(--k-d, 0px), 230px); }
+.tabbrowser-tab[k-long] .tab-label-container { mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent) !important; }
+/* Même police et même taille pour tous les titres : l'onglet ouvert monte juste un peu pour laisser place au site. */
+.tab-label { display: block !important; font: 480 17px/22px var(--k-serif) !important; margin: 0 !important; padding-inline-end: 4px !important; white-space: nowrap; position: relative; top: calc(50% - 11px); transition: translate .34s var(--k-doux); }
+.tabbrowser-tab[selected]:not([k-nu]) .tab-label { translate: 0 -7px; }
+.k-domaine { position: absolute; left: 0; top: calc(50% + 4px); margin: 0; font: 400 11.5px/14px var(--k-sans); color: var(--k-encre2); white-space: nowrap;
+  opacity: 0; translate: 0 5px; transition: opacity .2s, translate .34s var(--k-doux); }
+.tabbrowser-tab[selected] .k-domaine { opacity: 1; translate: none; }
+.k-domaine[danger] { color: #b3322f; @media (prefers-color-scheme: dark) { color: #ff9a90; } }
+.tab-close-button { width: 26px !important; height: 26px !important; padding: 7px !important; border-radius: 13px !important; margin: 0 !important; display: flex !important; opacity: .5; transition: opacity .2s, background-color .2s; }
+/* Onglets fermés : au survol, l'icône du site se change en croix. Le nom ne bouge pas et n'est jamais coupé. */
+.tabbrowser-tab:not([selected]) .tab-close-button { position: absolute !important; left: 11px; top: calc(50% - 13px); opacity: 0; scale: .6; transition: opacity .16s, scale .28s var(--k-doux), background-color .2s; }
+.tabbrowser-tab .tab-icon-stack { transition: opacity .16s, scale .28s var(--k-doux); }
+.tabbrowser-tab:not([selected], [pinned], :has(.k-nombre)):hover { & .tab-icon-stack { opacity: 0; scale: .6; } & .tab-close-button { opacity: .8; scale: 1; } }
+.tabbrowser-tab[selected]:hover .tab-close-button { opacity: .85; }
+.tabbrowser-tab .tab-close-button:hover { opacity: 1 !important; background: color-mix(in srgb, var(--k-carte) 65%, var(--k-encre)) !important; }
+.tabbrowser-tab[pinned] .tab-close-button { display: none !important; }
+.tab-audio-button { margin: 0 6px 0 -4px !important; }
+/* Un paquet replié : le nombre d'onglets du même site, à cliquer pour voir la liste. */
+.k-nombre { appearance: none; border: 0; flex: none; min-width: 26px; height: 24px; margin: 0 0 0 8px; padding: 0 8px; border-radius: 12px; background: color-mix(in srgb, var(--k-accent) 24%, transparent); color: var(--k-encre); font: 500 12.5px/24px var(--k-sans); font-variant-numeric: tabular-nums; position: relative; z-index: 1; transition: background-color .2s;
+  &:hover { background: color-mix(in srgb, var(--k-accent) 42%, transparent); } }
+.tabbrowser-tab:not([selected]):has(.k-nombre) .tab-close-button { display: none !important; }
+
+.tabbrowser-tab:not([selected]) .tab-label-container[k-site] { & > .tab-label { display: none !important; } &::before { content: attr(k-site); font: 480 17px/var(--k-o) var(--k-serif); padding-inline-end: 4px; } }
+
+/* ---- La recherche : le champ de Firefox, qui sort de l'onglet ouvert ----
+   Fermé, il est transparent mais jamais « visibility: hidden » : il ne pourrait plus recevoir le curseur. */
+#nav-bar {
+  position: absolute !important; inset: var(--k-marge) var(--k-marge) auto !important; height: var(--k-h) !important; min-height: 0 !important;
+  opacity: 0; pointer-events: none !important; z-index: -1; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;
+}
+#nav-bar :is(toolbarbutton, toolbaritem, toolbarspring) { pointer-events: none !important; }
+#urlbar-container { position: absolute !important; left: var(--k-x, 90px) !important; top: var(--k-creux) !important; width: var(--k-l, 300px) !important;
+  min-width: 0 !important; margin: 0 !important; padding: 0 !important; height: var(--k-o) !important; }
+#urlbar {
+  --urlbar-min-height: 46px !important; --urlbar-width: var(--k-cible, 560px) !important; --urlbar-background-border-radius: 23px !important; --urlbar-margin-inline: 0px !important;
+  /* Écrit en toutes lettres : la 153 et la 162 ne rangent pas ce champ de la même façon. */
+  display: block !important; border: 0 !important; padding: 0 !important; background: none !important; height: auto !important; min-height: var(--k-o) !important; right: auto !important; bottom: auto !important;
+  position: fixed !important; left: var(--k-gauche, 90px) !important; top: calc(var(--k-marge) + var(--k-creux)) !important; margin: 0 !important; width: var(--k-cible, 560px) !important;
+  pointer-events: none !important; font: 400 15.5px var(--k-sans) !important; color: var(--k-encre) !important; z-index: 10; overflow: visible !important;
+  & > .urlbar-background { inset: var(--k-inset, 0) !important; clip-path: none !important; mask: none !important; height: auto !important; background: var(--k-champ) !important; outline: 0 !important; border: 0 !important; border-radius: 23px !important; transition: opacity .1s;
+    box-shadow: inset 0 0 0 1px var(--k-bord), inset 0 1px 0 var(--k-eclat), inset 0 -5px 9px -6px rgb(255 255 255 / .2), 0 22px 54px -16px rgb(0 0 0 / .5), 0 3px 10px -4px rgb(0 0 0 / .25) !important; }
+  /* Le contenu est collé au verre : même décalage, même découpe. */
+  & > :not(.urlbar-background) { opacity: 1; translate: var(--k-colle, 0px 0px); transition: opacity .16s .03s; }
+  & > .urlbar-input-container { clip-path: inset(0 var(--k-coupe-d, 0px) 0 0) !important; border-radius: 0 !important; }
+  &[k-ouvert] { pointer-events: auto !important; & * { pointer-events: auto; } }
+  &[k-ferme] { pointer-events: none !important; & * { pointer-events: none !important; }
+    & > .urlbar-background { opacity: 0; background: color-mix(in srgb, var(--k-lentille) 70%, var(--k-masse)) !important; transition: opacity .2s .1s ease-in, background-color .12s; }
+    & > :not(.urlbar-background) { opacity: 0; transition: opacity .09s; } }
+  &:not([k-ouvert]) { & > .urlbar-background, & > :not(.urlbar-background) { opacity: 0; transition: none; } }
+}
+#urlbar > .urlbar-input-container { box-sizing: border-box !important; height: var(--k-o) !important; min-height: var(--k-o) !important; width: 100% !important; align-items: center !important; border: 0 !important; background: none !important; padding-inline: 14px !important; }
+#urlbar .urlbar-input { font: 400 16px var(--k-sans) !important; }
+#page-action-buttons { display: flex !important; position: absolute !important; right: 24px; top: 14px; width: 28px; height: 28px; overflow: visible !important; opacity: 0; pointer-events: none !important; }
+#page-action-buttons > :not(#translations-button) { display: none !important; }
+#page-action-buttons > #translations-button { display: flex !important; }
+#urlbar :is(#trust-icon-container, #identity-box:not([open])), .urlbar-go-button, .searchmode-switcher { display: none !important; }
+#urlbar .urlbar-input-box { position: relative; }
+.k-curseur { position: absolute; left: 0; top: 0; width: 2px; height: 20px; margin-top: -10px; border-radius: 1px; background: var(--k-accent); opacity: 0; pointer-events: none; will-change: transform; }
+.k-curseur[vu] { opacity: 1; }
+.k-curseur.cligne { transition: opacity .16s; }
+.k-curseur[vu].creux { opacity: 0; }
+#urlbar .urlbar-input[k-plume] { caret-color: transparent; }
+.urlbarView { position: relative !important; inset: auto !important; background: none !important; border: 0 !important; box-shadow: none !important; margin: 0 !important; width: 100% !important; padding: 0 5px 5px !important; box-sizing: border-box; clip-path: inset(0 var(--k-coupe-d, 0px) var(--k-coupe, 0px) 0 round 0 0 23px 23px); }
+.urlbarView-body-inner { border-top: 1px solid var(--k-trait) !important; }
+/* Firefox récents (la 162 des iPad) : la liste est une carte à part, posée juste sous le champ. */
+.urlbarView:popover-open {
+  position: fixed !important; position-area: none !important; left: var(--k-gauche) !important; right: auto !important; bottom: auto !important; top: calc(var(--k-marge) + var(--k-creux) + var(--k-o) + 7px) !important;
+  width: var(--k-cible) !important; height: auto !important; padding: 5px !important; border-radius: 23px !important; clip-path: none !important; translate: none !important; overflow: visible !important;
+  background: var(--k-champ) !important; box-shadow: inset 0 0 0 1px var(--k-bord), 0 12px 28px -12px rgb(0 0 0 / .5) !important;
+  & .urlbarView-results { padding: 0 !important; } & .urlbarView-background { display: none !important; } & .urlbarView-body-inner { border: 0 !important; }
+}
+/* Un résultat = une ligne : icône, titre, et le site en petit à droite. Pas de phrase, pas de promo. */
+.urlbarView-results { padding: 5px 0 0 !important; }
+.urlbarView-row { border-radius: 18px !important; margin: 0 !important; padding: 0 !important; background: none !important; }
+.urlbarView-row-inner { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; box-sizing: border-box; min-height: 40px !important; padding: 0 13px !important; gap: 14px; border-radius: 18px !important; background: none !important; transition: background-color .14s; }
+.urlbarView-row:hover > .urlbarView-row-inner { background: var(--k-survol) !important; }
+.urlbarView-row[selected] > .urlbarView-row-inner, .urlbarView-row-inner[selected] { background: color-mix(in srgb, var(--k-lentille) 78%, transparent) !important; }
+.urlbarView-no-wrap { flex: 1 1 auto !important; min-width: 0 !important; max-width: none !important; padding: 0 !important; align-items: center !important; }
+.urlbarView-favicon { width: 18px !important; height: 18px !important; margin-inline: 0 12px !important; border-radius: 5px; flex: none; }
+.urlbarView-row:is([type="search"], [type="history"]) .urlbarView-favicon { -moz-context-properties: fill, fill-opacity; fill: var(--k-accent) !important; fill-opacity: 1 !important; }
+.urlbarView-type-icon { display: none !important; }
+.urlbarView-title { font: 400 15px/22px var(--k-sans) !important; color: var(--k-encre) !important; flex: 0 1 auto !important; min-width: 0; & strong { font-weight: 590 !important; } }
+.urlbarView-url { flex: 0 1 auto !important; max-width: 36% !important; min-width: 0; margin: 0 0 0 auto !important; padding: 0 !important; font: 400 12.5px/22px var(--k-sans) !important; color: var(--k-encre2) !important; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent) !important; & strong { font-weight: inherit !important; } }
+.urlbarView-title-separator, .urlbarView-row:not([type="switchtab"]) .urlbarView-action, .urlbarView-row-buttons { display: none !important; }
+.urlbarView-row[type="switchtab"] { & .urlbarView-action { display: block !important; margin-inline: auto 0 !important; padding: 0 0 0 12px !important; background: none !important; border: 0 !important; font: 400 12.5px/22px var(--k-sans) !important; color: var(--k-accent) !important; white-space: nowrap; } & .urlbarView-url { display: none !important; } }
+.search-one-offs { display: none !important; }
+
+#k-feux { display: none; }
+
+/* ---- Petite fenêtre : l'essentiel seulement ---- */
+:root[k-petit] { #k-avancer, #k-partager { display: none; } .tabbrowser-tab[selected] .tab-label-container { min-width: 0; } #TabsToolbar .titlebar-buttonbox-container { padding-inline-end: 0; } }
+
+/* ---- La page ---- */
+#browser { padding: var(--k-marge); position: relative; background: none !important; }
+#tabbrowser-tabbox { border-radius: 18px; overflow: clip; box-shadow: 0 0 0 1px var(--k-trait), 0 10px 26px -16px var(--k-ombre); position: relative; }
+#k-voile { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #000; opacity: 0; transition: opacity .28s; }
+/* Recherche ouverte : la barre reçoit les clics au lieu de déplacer la fenêtre, pour pouvoir la refermer. */
+:root[k-recherche] #navigator-toolbox { -moz-window-dragging: no-drag; }
+:root[k-recherche] #k-voile { opacity: .18; }
+:root[inDOMFullscreen] { #browser { padding: 0 !important; margin: 0 !important; } #tabbrowser-tabbox { border-radius: 0; box-shadow: none; } #k-voile { display: none; } }
+#statuspanel-label { border-radius: 12px !important; margin: 0 0 14px 14px !important; background: var(--k-carte) !important; color: var(--k-encre2) !important; border-color: var(--k-bord) !important; }
+
+/* ---- Les menus ---- */
+.k-menu { appearance: none; background: transparent; border: 0; --panel-shadow: none; --panel-padding: 0; -moz-window-shadow: none;
+  -moz-window-transform: none !important; -moz-window-opacity: 1; transition: -moz-window-opacity .13s ease-in !important;
+  &[animate="cancel"] { -moz-window-opacity: 0 !important; }
+  &::part(content) { background: none; border: 0; padding: 14px 8px 22px 14px; box-shadow: none; overflow: visible; } }
+.k-carte { box-sizing: border-box; width: 292px; padding: 8px; border-radius: 26px; color: var(--k-encre); font: 400 15.5px var(--k-sans); position: relative; isolation: isolate;
+  background: linear-gradient(to bottom, rgb(var(--k-lumiere) / .08), transparent 30%), linear-gradient(150deg, rgb(var(--k-teinte) / .1), transparent 55%), var(--k-carte);
+  box-shadow: 0 10px 22px -10px rgb(0 0 0 / .45), 0 1px 4px rgb(0 0 0 / .18); transform-origin: calc(100% - 30px) 0;
+  & > .k-verre { z-index: -1; } }
+.k-ligne { appearance: none; border: 0; background: none; margin: 0; width: 100%; height: 42px; padding: 0 14px; border-radius: 18px; display: flex; align-items: center;
+  gap: 13px; font: inherit; color: inherit; text-align: start; transition: background-color .2s;
+  & > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--k-accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  & > span { flex: 1; }
+  & > b { width: 20px; flex: none; text-align: center; color: var(--k-accent); font: 300 17px/1 "Hiragino Sans"; }
+  &:is(:hover, :focus-visible) { background: var(--k-survol); outline: 0; transition-duration: .05s; }
+  &:active { background: var(--k-lentille); } }
+.k-trait { height: 1px; background: var(--k-trait); margin: 6px 14px; }
+.k-bascule { width: 36px; height: 21px; border-radius: 11px; background: var(--k-survol); box-shadow: inset 0 0 0 1px var(--k-trait); position: relative; transition: background-color .28s;
+  &::after { content: ""; position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 9px; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .35); transition: transform .34s var(--k-doux); } }
+[aria-checked="true"] > .k-bascule { background: var(--k-accent); &::after { transform: translateX(15px); } }
+.k-ligne > img { flex: none; border-radius: 5px; -moz-context-properties: fill; fill: var(--k-encre2); }
+#k-menu-pile .k-carte { width: 380px; max-height: min(560px, 70vh); overflow-y: auto; scrollbar-width: none; & .k-ligne { height: 38px; font-size: 14.5px; & > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } &[ici] { background: var(--k-lentille); } } }
+.k-croix { width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; opacity: 0; transition: opacity .15s, background-color .15s; & > svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; } .k-ligne:hover > & { opacity: .6; } &:hover { opacity: 1 !important; background: var(--k-survol); } }
+.k-zoom > button { font-variant-numeric: tabular-nums; color: var(--k-encre); font-size: 14.5px; }
+.k-choix { display: flex; gap: 2px; padding: 3px 6px;
+  & > button { appearance: none; border: 0; flex: 1; height: 34px; border-radius: 17px; background: none; font: inherit; font-size: 14px; color: var(--k-encre2); transition: background-color .25s, color .25s;
+    display: grid; place-items: center; padding: 0;
+    &:hover { background: var(--k-survol); } &[aria-pressed="true"] { background: var(--k-lentille); color: var(--k-encre); }
+    &:focus-visible { outline: 2px solid var(--k-accent); outline-offset: -2px; }
+    & > svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    & > i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 1px 1px rgb(255 255 255 / .5), 0 1px 2px rgb(0 0 0 / .25); } } }
+
+/* ---- Panneaux de Firefox : demandes, uBlock, traduction, téléchargements ---- */
+:root { --button-border-radius: 17px !important; --button-min-height: 34px; --border-radius-small: 12px !important; }
+panel[type="arrow"]:not(.k-menu) {
+  --panel-border-radius: 24px !important; --panel-box-shadow-margin: 18px !important; --panel-box-shadow: 0 6px 16px -6px rgb(0 0 0 / .5), 0 1px 6px rgb(0 0 0 / .14) !important;
+  -moz-window-shadow: none; -moz-window-transform: none !important; -moz-window-opacity: 1; transition: -moz-window-opacity .13s ease-in !important; font: 400 14.5px/1.4 var(--k-sans);
+  &[animate="cancel"] { -moz-window-opacity: 0 !important; }
+  &::part(content) { overflow: clip; background: linear-gradient(to bottom, rgb(var(--k-lumiere) / .08), transparent 40%), var(--k-carte) !important; }
+}
+#notification-popup { --panel-padding: 0 !important; }
+popupnotification { width: 372px !important; }
+.popup-notification-body-container, .popup-notification-header-container { padding-inline: 20px !important; }
+.popup-notification-body-container { padding-block: 20px 6px !important; }
+.popup-notification-description { font: 480 18px/1.35 var(--k-serif) !important; overflow-wrap: break-word !important; word-break: normal !important; & .popup-notification-origin, & b, & strong { font-weight: 600; } }
+.popup-notification-warning, .popup-notification-hint-text, popupnotificationcontent { font: 400 14px/1.45 var(--k-sans) !important; color: var(--k-encre2); }
+.popup-notification-icon { width: 26px !important; height: 26px !important; -moz-context-properties: fill; fill: var(--k-accent) !important; }
+popupnotification .panel-footer, .popup-notification-panel .panel-footer { padding: 14px 16px 16px !important; margin: 0 !important; gap: 8px; }
+.popup-notification-button, .popup-notification-primary-button, .popup-notification-secondary-button { border-radius: 18px !important; min-height: 36px !important; font: 500 14.5px var(--k-sans) !important; margin: 0 !important; }
+
+@keyframes k-arrive { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+/* ---- Bandeaux et recherche dans la page ---- */
+notification-message { --info-bar-background-color: color-mix(in srgb, var(--k-masse) 80%, var(--k-carte)) !important; --info-bar-background-color-configurable: color-mix(in srgb, var(--k-masse) 80%, var(--k-carte)) !important; --info-bar-text-color: var(--k-encre) !important;
+  --message-bar-border-color: var(--k-bord) !important; --message-bar-border-radius: 20px !important; margin: 8px 8px 0 !important; border-radius: 20px !important; box-shadow: none !important; font: 400 14.5px var(--k-sans) !important; padding-inline: 8px !important;
+  &::before { display: none !important; } }
+findbar { background: color-mix(in srgb, var(--k-masse) 70%, var(--k-carte)) !important; color: var(--k-encre) !important; border: 0 !important; margin: 8px 10px; padding: 8px 10px !important; border-radius: 24px; box-shadow: inset 0 0 0 1px var(--k-bord), 0 10px 24px -14px var(--k-ombre); font: 400 14px var(--k-sans);
+  &[hidden] { margin-block: 0 -62px !important; }
+  & .findbar-textbox { border-radius: 16px !important; border: 0 !important; background: rgb(from var(--k-encre) r g b / .08) !important; color: var(--k-encre) !important; padding-inline: 14px !important; outline: 0 !important; } & toolbarbutton { border-radius: 14px !important; } }
+.dialogBox { animation: k-arrive .38s cubic-bezier(.2, .9, .25, 1); border-radius: 26px !important; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .6), 0 0 0 1px var(--k-bord) !important; }
+.dialogOverlay { --dialog-box-border-radius: 26px; }
+
+/* ---- Page derrière la barre, à l'essai ---- */
+:root[k-transparence]:not([inDOMFullscreen]) {
+  #navigator-toolbox { z-index: 5; margin-bottom: calc(-1 * (var(--k-h) + var(--k-marge))) !important; pointer-events: none; }
+  #navigator-toolbox > * { pointer-events: auto; }
+  #k-lueur { display: none; }
+  #browser { padding: 0; } #tabbrowser-tabbox { border-radius: 0; box-shadow: none; }
+  #TabsToolbar { background: color-mix(in srgb, var(--k-carte) 50%, transparent) !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k-bouton > svg, .tab-label, .k-domaine, #k-voile, .k-bascule::after, #k-lueur > canvas { transition-duration: .01ms !important; }
+  #k-lentille > i, .dialogBox { animation: none !important; }
+}
+
+/* ---- Attraper une vidéo */
+#k-attraper { &[video] { color: var(--k-accent); }
+  &[actif]::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: conic-gradient(var(--k-accent) calc(var(--part) * 360deg), var(--k-trait) 0); mask: radial-gradient(closest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px)); } }
+.k-prise-video { height: 58px; & > span { min-width: 0; display: grid; gap: 3px; }
+  & b { font-weight: 450; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } & small { font-size: 12.5px; color: var(--k-encre2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  & > img { width: 28px; height: 28px; } & > .k-croix { flex: none; &[hidden] { display: none; } } &[actif] > .k-croix { opacity: .6; } &:not([actif]) { height: 52px; } }
+.k-prise-video + .k-prise-video { margin-top: 2px; }
+.k-vide { margin: 14px; text-align: center; color: var(--k-encre2); font: 420 16px var(--k-serif); }
+#k-menu-attraper .k-carte { width: 340px; }
+.k-jauge { height: 3px; border-radius: 2px; background: linear-gradient(var(--k-accent), var(--k-accent)) 0 / calc(var(--part) * 100%) no-repeat, var(--k-trait); .k-ligne:not([actif]) & { display: none; } }
+#k-attraper[neuf]::after { content: ""; position: absolute; right: 9px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--k-accent); }

@@ -1,0 +1,19 @@
+"""Cherche ce que Firefox pourrait encore montrer : menus, barre, panneaux, erreurs. essai-restes.py App port"""
+import sys,json; sys.path.insert(0,sys.path[0]); from pilote import Kumo
+app,port=sys.argv[1],int(sys.argv[2])
+W="const att=ms=>new Promise(r=>setTimeout(r,ms)),id=x=>document.getElementById(x);"
+with Kumo(port,app=app) as k:
+    def d(n,c): print("##",n,json.dumps(k.js(W+c),ensure_ascii=False),flush=True)
+    k.js(W+"window.resizeTo(1200,800);gBrowser.selectedTab=gBrowser.addTrustedTab('https://ja.wikipedia.org/wiki/月');await att(3500)")
+    d("version","return [Services.appinfo.version,Services.prefs.getStringPref('kumo.raccourcis').length]")
+    # Menus natifs de macOS : aucune taille à lire, on regarde ce qui n'est ni caché ni retiré par le style.
+    vis="const vis=m=>[...m.children].filter(x=>x.localName!='menuseparator'&&!x.hidden&&x.getAttribute('collapsed')!='true'&&getComputedStyle(x).display!='none').map(x=>(x.label||x.getAttribute('label')||x.localName)+' <'+x.id+'>');"
+    d("menu page",vis+"const c=id('contentAreaContextMenu'),b=gBrowser.selectedBrowser,w=b.getBoundingClientRect();const p=new Promise(r=>c.addEventListener('popupshown',r,{once:true}));for(const t of ['mousedown','mouseup','contextmenu'])(window.synthesizeMouseEvent?window.synthesizeMouseEvent(t,w.x+240,w.y+420,{button:2,clickCount:1},{}):0);await Promise.race([p,att(2500)]);const r=[c.state,...vis(c)];c.hidePopup();return r")
+    d("menu onglet",vis+"const t=gBrowser.selectedTab,m=id('tabContextMenu');t.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,button:2,clientX:t.getBoundingClientRect().x+20,clientY:30}));await att(600);const r=[m.state,...vis(m)];m.hidePopup();return r")
+    d("menu barre",vis+"const e=id('k-plus')??id('nav-bar'),q=e.getBoundingClientRect();e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,button:2,clientX:q.x+5,clientY:q.y+5}));await att(600);const o=[...document.querySelectorAll('menupopup,panel')].filter(x=>x.state=='open');const r=o.map(m=>[m.id,...vis(m)]);o.forEach(m=>m.hidePopup());return r")
+    d("menus macOS",vis+"return [...id('main-menubar').querySelectorAll(':scope > menu')].filter(m=>!m.hidden&&getComputedStyle(m).display!='none').map(m=>m.label+' : '+vis(m.menupopup??m.querySelector('menupopup')).map(x=>x.replace(/ <.*/,'')).join(', '))")
+    d("cliquables par erreur","const o=[];for(const e of document.querySelectorAll('#nav-bar toolbarbutton,#nav-bar toolbaritem,#nav-bar *[role=button],#sidebar-button,#TabsToolbar toolbarbutton')){const b=e.getBoundingClientRect();if(b.width<2)continue;const h=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);if(h&&(h==e||e.contains(h)))o.push(e.id||e.className)}return o")
+    d("visibles","const o=[];for(const e of document.querySelectorAll('toolbarbutton,toolbaritem,.toolbarbutton-1,sidebar-main,#sidebar-box,#sidebar-container,#tab-notification-deck *,notification-message,.infobar,#fullscr-toggler,#statuspanel,#urlbar-container *')){const b=e.getBoundingClientRect(),c=getComputedStyle(e);if(b.width>1&&b.height>1&&c.visibility=='visible'&&!e.closest('panel,menupopup'))o.push((e.id||e.localName+'.'+[...e.classList].slice(0,2).join('.'))+' '+[b.x,b.y,b.width,b.height].map(Math.round)+' op'+[c.opacity,getComputedStyle(e.parentNode).opacity])}return o.slice(0,60)")
+    d("processus","const p=await ChromeUtils.requestProcInfo();return [Math.round(p.memory/1048576),...p.children.map(c=>c.type+' '+Math.round(c.memory/1048576))]")
+    d("extensions","const {AddonManager}=ChromeUtils.importESModule('resource://gre/modules/AddonManager.sys.mjs');return (await AddonManager.getAllAddons()).filter(a=>a.isActive).map(a=>a.type+' '+a.id)")
+    d("erreurs","return Services.console.getMessageArray().map(m=>m.message).filter(m=>/onnx|inference|clearkey|crash|pingsender|updater|kumo/i.test(m)&&/rror|ailed|exception/i.test(m)).slice(0,8)")

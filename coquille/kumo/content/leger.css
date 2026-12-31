@@ -1,0 +1,48 @@
+/* Version légère, pour les iPad : même dessin que sur Mac, mais tout est « cuit » d'avance.
+   Des couleurs pleines à la place des transparences, aucun flou, aucune ombre recalculée, aucun découpage arrondi de la page. Et des cibles pour le doigt. */
+@media -moz-pref("kumo.leger") {
+  :root {
+    --k-h: 64px; --k-o: 52px;
+    --l-cadre: color-mix(in oklab, rgb(var(--k-teinte)) 22%, var(--k-fond)); --l-barre: color-mix(in srgb, var(--k-masse) 82%, var(--k-fond)); --l-bulle: color-mix(in srgb, var(--k-lentille) 80%, var(--k-masse));
+  }
+  body { background: var(--l-cadre) !important; }
+  #TabsToolbar { background: linear-gradient(to bottom, color-mix(in srgb, #fff 9%, var(--l-barre)), var(--l-barre) 60%) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, rgb(var(--k-lumiere)) 16%, var(--l-barre)) !important; padding-inline: 4px 6px !important; }
+  #k-lueur, #k-reflet, #k-lisere, .k-verre, #TabsToolbar .titlebar-buttonbox-container { display: none !important; }
+  #k-lentille { background: linear-gradient(to bottom, color-mix(in srgb, #fff 9%, var(--l-bulle)), var(--l-bulle) 70%) !important; box-shadow: none !important; will-change: auto; &[occupe] > i { animation: none; opacity: 0; } }
+  #TabsToolbar *, .k-menu *, #urlbar *, .tab-background, .tab-label, .k-domaine { transition: none !important; }
+  .k-bouton { width: 48px; height: 48px; border-radius: 24px; & > svg { width: 25px; height: 25px; } &:active { background: var(--l-bulle); } &:active > svg { transform: none !important; } }
+  .k-groupe { height: 48px; }
+
+  /* Fermer, réduire, plein écran : au doigt. */
+  #k-feux { display: flex; align-items: center; height: 100%; flex: none; margin-inline-start: 4px; position: relative; z-index: 2; }
+  .k-feu { appearance: none; border: 0; background: none; padding: 0; margin: 0; width: 42px; height: 52px; display: grid; place-items: center; -moz-window-dragging: no-drag;
+    & > svg { width: 26px; height: 26px; border-radius: 13px; fill: none; stroke: rgb(0 0 0 / .55); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    &:active > svg { opacity: .6; } }
+  #k-fermer > svg { background: #f4695f; } #k-reduire > svg { background: #f5bd4c; } #k-agrandir > svg { background: #62c554; }
+  :root[inFullscreen] & #k-feux { display: flex; }
+
+  /* Onglets : plus larges, avec une vraie croix. */
+  .tabbrowser-tab { &:not([pinned])[fadein] { min-width: 108px !important; } &[pinned] { width: 52px; } }
+  .tabbrowser-tab[selected] .tab-close-button { width: 38px !important; height: 38px !important; padding: 12px !important; border-radius: 19px !important; margin-inline-end: -4px !important; opacity: .8; }
+  .tabbrowser-tab:not([selected]):hover { & .tab-icon-stack { opacity: 1 !important; scale: 1 !important; } & .tab-close-button { display: none !important; } }
+  .k-nombre { height: 32px; min-width: 34px; border-radius: 16px; line-height: 32px; font-size: 14px; }
+
+  /* Page : quatre coins peints par-dessus. Un vrai découpage arrondi serait refait à chaque image, surtout en vidéo. */
+  #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; }
+  :root:not([inDOMFullscreen], [k-transparence]) #tabbrowser-tabbox::after { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 0 12px var(--l-cadre); pointer-events: none; z-index: 4; }
+  #k-voile { transition: none; }
+
+  /* Recherche et menus. */
+  #urlbar { --urlbar-min-height: 52px !important; --urlbar-background-border-radius: 26px !important; & > .urlbar-background { border-radius: 26px !important; transition: none !important; box-shadow: inset 0 0 0 1px var(--k-bord), 0 6px 14px -6px rgb(0 0 0 / .4) !important; } & > :not(.urlbar-background) { transition: none !important; translate: none !important; } }
+  #urlbar .urlbar-input { font-size: 17.5px !important; caret-color: var(--k-accent) !important; }
+  .urlbarView-row-inner { min-height: 48px !important; }
+  .k-carte { width: 320px; background: var(--k-carte); box-shadow: inset 0 0 0 1px var(--k-bord), 0 4px 12px rgb(0 0 0 / .3); }
+  .k-ligne { height: 50px; font-size: 16.5px; border-radius: 20px; & > svg { width: 23px; height: 23px; } }
+  .k-choix > button { height: 46px; border-radius: 23px; & > i { width: 24px; height: 24px; } }
+  #k-menu-pile .k-carte { width: 420px; & .k-ligne { height: 48px; } & .k-croix { opacity: .6; width: 38px; height: 38px; } }
+  panel[type="arrow"]:not(.k-menu) { --panel-box-shadow: 0 3px 10px rgb(0 0 0 / .3) !important; &::part(content) { background: var(--k-carte) !important; } }
+  .popup-notification-button, .popup-notification-primary-button, .popup-notification-secondary-button { min-height: 44px !important; border-radius: 22px !important; }
+  .dialogBox { animation: none; }
+  #k-plus[suit] { top: calc(50% - 24px); } :root[k-plus-suit] #tabbrowser-tabs { margin-inline-end: 56px !important; }
+  .k-prise-video .k-croix { width: 40px; height: 40px; border-radius: 20px; opacity: .6; }
+}
