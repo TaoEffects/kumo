@@ -1,20 +1,20 @@
 # Kumo 雲
 
-un petit navigateur tout doux, sur le moteur de Safari ou celui de Firefox : une seule barre et un chat sur un nuage
+un petit navigateur avec un chat sur un nuage
 
-**zéro donnée :** ni compte, ni statistiques, ni télémétrie, et aucun serveur Kumo. [Tout ce qui est contacté, et pourquoi](CONFIDENTIALITE.md)
+**zéro données :** ni compte, ni statistiques, ni télémétrie, et aucun serveur random [Tout ce qui est contacté, et pourquoi](CONFIDENTIALITE.md)
 
 ![Kumo sur Mac et sur iPad](docs/1-kumo.jpg)
 
 ## ses atouts
 
-- **une barre simple:** un clic sur l'onglet ouvert pour chercher ou écrire une adresse.
-- **thèmes stylés:** (nuit, ambre, sauge, violette), en clair et en sombre, et six chats.
-- **sans pubs**, et avec **10ten** pour comprendre un mot japonais en passant dessus.
+- **une barre simple:** un clic sur l'onglet ouvert pour chercher ou écrire une adresse
+- **thèmes stylés:** (nuit, ambre, sauge, violette), en clair et en sombre, et plusieurs chats
+- **sans pubs**, et avec **10ten** pour le japonais
 - **onglets intelligents:** même site côte à côte, en paquet quand ça se serre (ils reviennent toujours à l'ouverture)
 - **emménager:** reprend les connexions, l'historique, les favoris et les mots de passe de Chrome, Brave, Edge ou Vivaldi, rien ne sort du Mac
 - Français, 日本語, English.
--  **allégé:** sans ia, sans compte, sans pages sponsorisées, sans télémétrie
+-  **allégé:** sans ia bizarre, sans compte, sans pages sponso ni sans télémétrie
 
 ![Une page dans Kumo](docs/2-page.jpg)
 ![Les petits réglages](docs/3-reglages.jpg)
