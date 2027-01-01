@@ -48,9 +48,11 @@ plutil -replace CFBundleName -string Kumo $P
 plutil -replace CFBundleDisplayName -string Kumo $P 2>/dev/null || true
 scripts/alleger.sh $A $(uname -m)
 python3 scripts/nommer.py $A
+python3 scripts/tasser.py $A   # 65 Mo de moins, même temps de lancement
 codesign --force --deep --sign - $A 2>&1 | tail -1
 codesign --verify --deep $A
+scripts/deux-moteurs.sh $A mac
 LS=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 [ ! -e "$CIBLE" ] || { rm -rf app/Kumo-ancien.app; mv "$CIBLE" app/Kumo-ancien.app; }; mv $A "$CIBLE"
-$LS -u "$PWD/app/Kumo-ancien.app" 2>/dev/null || true; $LS -f "$CIBLE"
+$LS -u "$PWD/app/Kumo-ancien.app" 2>/dev/null || true; [ -n "$KUMO_CIBLE" ] && $LS -u "$CIBLE" 2>/dev/null || $LS -f "$CIBLE"   # une copie ailleurs ne doit pas se faire passer pour le Kumo installé
 echo "Kumo est prêt : $CIBLE"

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>kumo.</title>
+<link rel="stylesheet" href="page.css"><link rel="stylesheet" href="reglages.css"><style>body { -webkit-user-select: none; cursor: default; }</style></head><body><main></main>
+<script>
+// La même page que côté Firefox : mêmes blocs, mêmes feuilles de style.
+const dire = m => webkit.messageHandlers.kumo.postMessage(m), mot = k => K.minuscules ? (K.mots[k] ?? k).toLowerCase() : K.mots[k] ?? k;
+const CIELS = { ambre: ["#f3b27c", "#e98a7c"], sauge: ["#a9cfae", "#74ab9c"], violette: ["#b79af0", "#8a6be0"], nuit: ["#4a5fc9", "#1f2a66"] }, CHATS = ["B4", "B2", "B3", "A4", "A3", "A1"];
+function el(nom, a = {}, ...enfants) { const e = document.createElement(nom); for (const [k, v] of Object.entries(a)) k == "style" ? (e.style.cssText = v) : k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); e.append(...enfants); return e; }
+let rang = 0; const bloc = (t, large, ...c) => el("section", { class: "verre" + (large ? " large" : ""), style: `--n: ${++rang}` }, el("h2", {}, mot(t)), ...c);
+const noter = (reglage, valeur) => { K[reglage] = valeur; dire({ reglage, valeur }); if (reglage == "theme") return; document.documentElement.classList.add("pose"); dessiner(); };
+const appui = (r, v, a, ...e) => el("button", { ...a, "aria-pressed": K[r] == v, onclick: () => noter(r, v) }, ...e), choix = (r, l) => el("div", { class: "choix", role: "group" }, ...l.map(v => appui(r, v, {}, mot(v))));
+const bascule = (t, p, actif, changer) => { const b = el("button", { class: "ligne", role: "switch", "aria-checked": actif, onclick: () => { const v = b.getAttribute("aria-checked") != "true"; b.setAttribute("aria-checked", v); changer(v); } }, el("span", {}, mot(t), el("small", {}, mot(p))), el("i", { class: "bascule" })); return b; };
+const reglage = n => bascule(n, n + "Phrase", K[n], v => noter(n, v));
+function dessiner() {
+  rang = 0; document.title = mot("reglages"); document.documentElement.lang = K.langue; const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
+  const chatIci = K.chat == "auto" ? { ambre: "A4", sauge: "B3", violette: "B4", nuit: "B2" }[K.theme] : K.chat;
+  document.querySelector("main").replaceChildren(
+    el("header", {}, el("img", { src: `${chatIci}-${sombre ? "dark" : "light"}.png`, alt: "", "data-chat": chatIci }), el("h1", {}, mot("reglages")),
+      el("div", { class: "choix", role: "group", "aria-label": mot("langue") }, ...[["fr", "français"], ["ja", "日本語"], ["en", "english"]].map(([c, n]) => appui("langue", c, { lang: c }, n)))),
+    bloc("ciel", false, el("div", { class: "vignettes", style: "--nb: 4" }, ...Object.entries(CIELS).map(([n, [a, b]]) => appui("theme", n, { class: "vignette ciel" }, el("i", { style: `background: linear-gradient(150deg, ${a}, ${b})` }), mot(n)))), choix("mode", ["auto", "clair", "sombre"])),
+    bloc("chat", false, el("div", { class: "vignettes chats", style: "--nb: 4" }, appui("chat", "auto", { class: "vignette chat", title: mot("chatAuto"), "aria-label": mot("chatAuto") }, el("i", { class: "auto", lang: "ja" }, "雲")), ...CHATS.map((c, i) => appui("chat", c, { class: "vignette chat", "aria-label": `${mot("chat")} ${i + 1}` }, el("i", { style: `background-image: url(${c}-dock.png)` }))))),
+    bloc("ecriture", false, reglage("minuscules"), reglage("rangement"), reglage("plusSuit")),
+    bloc("lecture", false, ...(K.aDixten ? [bascule("dixten", "dixtenPhrase", K.dixten, () => dire({ faire: "dixten" }))] : []), bascule("pubs", "pubsPhrase", K.pubs, () => dire({ pubs: true }))),
+    bloc("coffre", true, ...(K.autre ? [el("div", { class: "choix moteur", role: "group" }, ...["safari", "firefox"].map(m => el("button", { "aria-pressed": m == "safari", onclick: () => { if (m == "firefox") dire({ moteur: m }); } }, K.minuscules ? m : m[0].toUpperCase() + m.slice(1))))] : []), el("div", { class: "liens" }, ...[["historique"], ["favoris"], ["motsApple", { faire: "motsdepasse" }], ["telechargements"]].filter(([n]) => !(K.doigt && n == "motsApple")).map(([n, m]) => el("button", { onclick: () => dire(m ?? { faire: n }) }, mot(n))))));
+}
+dessiner(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dessiner);
+</script></body></html>

@@ -38,6 +38,8 @@ plutil -replace CFBundleIconFile -string kumo.icns $P; plutil -remove CFBundleIc
 plutil -replace CFBundleExecutable -string kumo $P; plutil -replace CFBundleIdentifier -string local.kumo.ipad $P; plutil -replace CFBundleName -string Kumo $P
 scripts/alleger.sh $A
 python3 scripts/nommer.py $A
+python3 scripts/tasser.py $A
 ipad/images.sh $A   # la vidéo, que le noyau d'iPadOS empêchait d'afficher
 codesign --force --deep --sign - $A 2>&1 | tail -1
+scripts/deux-moteurs.sh $A ipad
 echo "Kumo pour iPad assemblé"

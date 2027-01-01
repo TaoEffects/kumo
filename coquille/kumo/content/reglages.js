@@ -30,6 +30,17 @@ function lien(texte, phrase, action) {
   return el("button", { class: "ligne", onclick: action }, el("span", {}, mot(texte), ...(phrase ? [el("small", {}, mot(phrase))] : [])), s);
 }
 
+// Moteur Safari : qui chasse les pubs ? Personne, l'app elle-même, ou uBlock Origin Lite.
+function bloqueurs() {
+  const ici = P.getCharPref("kumo.bloqueur"), v = ["aucun", "integre", ...(K.aUblock ? ["ublock"] : [])];
+  return [el("div", { class: "ligne" }, el("span", {}, mot("bloqueur"), el("small", {}, mot("bloqueur_" + ici))), el("div", { class: "choix moteur", role: "group" }, ...v.map(n => el("button", { "aria-pressed": n == ici, onclick: () => { if (n != ici) { K.bloqueur = n; dire({ bloquer: n }); document.documentElement.classList.add("pose"); dessiner(); } } }, mot(n == "ublock" ? "ublockCourt" : n))))),
+    ...(ici == "ublock" ? [lien("ublock", "ublockPhrase", () => dire({ faire: "ouvrirUblock" }))] : [])];
+}
+// Le moteur : un petit curseur. Kumo demande avant de redémarrer ; si on annule, rien ne bouge.
+function moteur() {
+  const ici = window.kumoSafari ? "safari" : "firefox";
+  return el("div", { class: "choix moteur", role: "group", title: mot("moteurDemande") }, ...["safari", "firefox"].map(m => el("button", { "aria-pressed": m == ici, onclick: () => { if (m != ici) fenetre.kumo.changerMoteur(); } }, P.getBoolPref("kumo.minuscules", true) ? m : m[0].toUpperCase() + m.slice(1))));
+}
 function langues() {
   const dispo = Services.locale.availableLocales;
   return el("div", { class: "choix", role: "group", "aria-label": mot("langue") }, ...[["fr", "français"], ["ja", "日本語"], ["en", "english"]].map(([code, nom]) =>
@@ -56,11 +67,11 @@ function dessiner() {
       reglage("minuscules", "minusculesPhrase", "kumo.minuscules"), reglage("plume", "plumePhrase", "kumo.plume"), reglage("rangement", "rangementPhrase", "kumo.rangement"), reglage("plusSuit", "plusSuitPhrase", "kumo.plusSuit")),
     bloc("lecture", "", false,
       ...(dixten ? [bascule("dixten", "dixtenPhrase", dixten.allume, () => Kumo.dixten(fenetre).changer())] : []),
-      lien("ublock", "ublockPhrase", () => fenetre.kumo.ouvrirUblock()),
+      ...(window.kumoSafari ? bloqueurs() : [lien("ublock", "ublockPhrase", () => fenetre.kumo.ouvrirUblock())]),
       bascule("transparence", "transparencePhrase", P.getBoolPref("kumo.transparence", false), v => P.setBoolPref("kumo.transparence", v)),
-      bascule("legere", "legerePhrase", P.getBoolPref("kumo.leger", false), v => P.setBoolPref("kumo.leger", v))),
-    bloc("coffre", "", true, el("div", { class: "liens" }, ...[...(P.getBoolPref("kumo.leger", false) ? [] : [["emmenager", () => fenetre.kumo.ouvrirPage("emmenager.html")]]), ["recherche", page("paneSearch")], ["vieprivee", page("panePrivacy")], ["motsdepasse", page("panePasswordsAutofill")], ["fichiers", page("paneDownloads")], 
-      ["extensions", () => fenetre.BrowserAddonUI.openAddonsMgr("addons://list/extension")]].map(([nom, action]) => el("button", { onclick: action }, mot(nom))))));
+      ...(window.kumoSafari ? [] : [bascule("legere", "legerePhrase", P.getBoolPref("kumo.leger", false), v => P.setBoolPref("kumo.leger", v))])),
+    bloc("coffre", "", true, ...(ChromeUtils.importESModule("resource://kumo/moteur.sys.mjs").Moteur.present() ? [moteur()] : []), el("div", { class: "liens" }, ...(window.kumoSafari ? [...(K.autre ? [["emmenager", () => dire({ faire: "emmenager" })]] : []), ["historique", () => fenetre.kumo.ouvrirBiblio("historique")], ["favoris", () => fenetre.kumo.ouvrirBiblio("favoris")], ["motsApple", () => dire({ faire: "motsApple" })], ["telechargements", () => fenetre.kumo.ouvrirAttraper()]] : [...(P.getBoolPref("kumo.leger", false) ? [] : [["emmenager", () => fenetre.kumo.ouvrirPage("emmenager.html")]]), ["recherche", page("paneSearch")], ["vieprivee", page("panePrivacy")], ["motsdepasse", page("panePasswordsAutofill")], ["fichiers", page("paneDownloads")], 
+      ["extensions", () => fenetre.BrowserAddonUI.openAddonsMgr("addons://list/extension")]]).map(([nom, action]) => el("button", { onclick: action }, mot(nom))))));
 }
 dessiner();
 

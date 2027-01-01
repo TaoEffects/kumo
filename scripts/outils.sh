@@ -1,5 +1,5 @@
 #!/bin/sh
-# Récupère yt-dlp, deno et ffmpeg depuis leurs sources, vérifie les empreintes, et les range dans telechargements/outils.
+# Récupère yt-dlp, construit kumo-js et ffmpeg depuis leurs sources, vérifie les empreintes, et les range dans telechargements/outils.
 # « outils.sh yt-dlp » ne met à jour que yt-dlp, qui change souvent. Rien n'est remplacé si une empreinte diffère.
 set -e
 cd "$(dirname "$0")/.."
@@ -36,39 +36,17 @@ mv "$T/yt-dlp/_internal/THIRD_PARTY_LICENSES.txt" $O/licences/yt-dlp-contenu.txt
 rm -rf $O/yt-dlp; mv "$T/yt-dlp" $O/yt-dlp
 
 if [ "$1" != yt-dlp ]; then
-  # deno : le petit moteur JavaScript que yt-dlp demande pour YouTube.
-  # QuickJS-ng essayé le 2026-12-31 : 1,4 Mo au lieu de 80, mais environ 5 s de plus par appel dans l'app,
-  # et il laisse le code de YouTube lire les fichiers, alors que deno l'enferme.
-  G=https://github.com/denoland/deno
-  V=$(curl -fsSLI --proto '=https' -o /dev/null -w '%{url_effective}' $G/releases/latest); V=${V##*/}
-  N=deno-aarch64-apple-darwin.zip
-  prendre $G/releases/download/$V/$N $N
-  prendre $G/releases/download/$V/$N.sha256sum sommes-deno
-  empreinte $N sommes-deno $N
-  unzip -qo "$T/$N" deno -d "$T"
-  prendre https://raw.githubusercontent.com/denoland/deno/$V/LICENSE.md l3 && mv "$T/l3" $O/licences/deno.txt
-  poser deno
-
-  # ffmpeg : le serveur de Martin Riedl, le seul trouvé qui donne à la fois une version récente pour Apple Silicon,
-  # sans bibliothèque à part, une empreinte publiée et la signature Apple de son auteur (KU3N25YGLU).
-  # L'empreinte vient du même serveur que le fichier : la signature Apple est donc vérifiée en plus.
-  G=https://ffmpeg.martin-riedl.de
-  prendre $G/ page
-  B=$(grep -oE '/download/macos/arm64/[0-9]+_[0-9.]+/ffmpeg\.zip"' "$T/page" | tr -d '"' | sort -V | tail -1)
-  [ -n "$B" ] || { echo "ARRÊT : ffmpeg introuvable sur $G" >&2; exit 1; }
-  prendre $G$B ffmpeg.zip
-  prendre $G$B.sha256 sommes-ff
-  empreinte ffmpeg.zip sommes-ff ffmpeg.zip
-  unzip -qo "$T/ffmpeg.zip" ffmpeg -d "$T"
-  codesign --verify --strict -R '=anchor apple generic and certificate leaf[subject.OU] = "KU3N25YGLU"' "$T/ffmpeg" || { echo "ARRÊT : ffmpeg n'est pas signé par son auteur" >&2; exit 1; }
-  prendre $G${B%ffmpeg.zip}versions.txt l4 && mv "$T/l4" $O/licences/ffmpeg-contenu.txt
-  prendre https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3 l5 && mv "$T/l5" $O/licences/ffmpeg.txt
-  poser ffmpeg
+  # kumo-js : le moteur JavaScript de macOS, enfermé, pour le calcul que demande YouTube. 53 Ko au lieu des 80 Mo de deno.
+  clang -fobjc-arc -O2 -w -arch $(uname -m) -mmacosx-version-min=12.0 nuage/mac/js.m -framework Foundation -framework JavaScriptCore -o "$T/kumo-js"; poser kumo-js
+  codesign -f -s - --entitlements nuage/mac/js.plist $O/kumo-js 2>/dev/null
+  # ffmpeg : construit ici, avec seulement ce qui sert. 6 Mo au lieu de 64.
+  scripts/ffmpeg.sh; cp telechargements/ffmpeg/dist/ffmpeg "$T/ffmpeg"; poser ffmpeg; codesign -f -s - $O/ffmpeg 2>/dev/null
+  cp telechargements/ffmpeg/dist/COPYING.LGPLv2.1 $O/licences/ffmpeg.txt; cp telechargements/ffmpeg/dist/LAME.txt $O/licences/lame.txt; rm -f $O/deno $O/licences/deno.txt $O/licences/ffmpeg-contenu.txt
 fi
 
 {
   echo "yt-dlp $($O/yt-dlp/yt-dlp_macos --no-config --version)"
-  $O/deno --version | head -1
+  echo "kumo-js, sur JavaScriptCore (macOS)"
   $O/ffmpeg -version | head -1 | cut -d' ' -f1-3
 } > $O/VERSIONS.txt
-cat $O/VERSIONS.txt; du -sh $O/yt-dlp $O/deno $O/ffmpeg $O
+cat $O/VERSIONS.txt; du -sh $O/yt-dlp $O/kumo-js $O/ffmpeg $O

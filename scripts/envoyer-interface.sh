@@ -1,0 +1,4 @@
+#!/bin/sh
+# Les programmes sont effacés avant d'être reposés : écrasés sur place, macOS les tue au lancement (signature gardée en mémoire).
+# Ne renvoie que la partie Safari et la coquille de Kumo sur l'iPad (les moteurs ne changent pas), sans rien toucher si Kumo est ouvert.
+cd "$(dirname "$0")/../app/Kumo-iPad.app/Contents"; tar cf - MacOS/Kumo-safari MacOS/kumo Resources/safari Resources/kumo Resources/kumo.cfg Info.plist _CodeSignature | ../../../scripts/ipad.sh 'set -e; if pgrep -f "/Applications/Kumo[.]app/Contents/MacOS/(firefox|Kumo)" >/dev/null; then echo "Kumo est ouvert sur l iPad : je ne touche à rien"; exit 1; fi; N=/Applications/.kumo-neuf; rm -rf $N; mkdir $N; tar xf - -C $N; cd /Applications/Kumo.app/Contents; rm -rf Resources/safari Resources/kumo _CodeSignature MacOS/Kumo-safari MacOS/kumo; cp -R $N/. .; rm -rf $N; chown -R tao:admin .; codesign --verify --deep --strict /Applications/Kumo.app && echo posé'

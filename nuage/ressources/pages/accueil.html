@@ -14,7 +14,8 @@ body:has(input:focus) { place-items: start center; } body:has(input:focus) :is(.
 </style>
 <body><main><img class="chat" alt=""><h1>kumo<i>.</i></h1><form><svg viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15.500 15.500 19 19"/></svg><input placeholder="rechercher" autocomplete="off" spellcheck="false"></form><nav></nav></main>
 <script>
-document.querySelector(".chat").src = "chat-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
+document.documentElement.lang = K.langue; const mot = k => K.minuscules ? (K.mots[k] ?? k).toLowerCase() : K.mots[k] ?? k; document.querySelector("input").placeholder = mot("accueil");
+document.querySelector(".chat").src = K.chatIci + "-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
 document.querySelector("form").onsubmit = e => { e.preventDefault(); const v = document.querySelector("input").value.trim(); if (v) webkit.messageHandlers.kumo.postMessage(v); };
-fetch("raccourcis.json").then(r => r.json()).then(l => { for (const [nom, url, logo] of l) { const a = document.createElement("a"), b = document.createElement("b"); a.href = url; if (/^data:image/.test(logo)) { const i = new Image(); i.src = logo; b.append(i); } else b.textContent = nom[0]; a.append(b, nom.toLowerCase()); document.querySelector("nav").append(a); } }, () => {});
+fetch("raccourcis.json").then(r => r.json()).then(l => { for (const [nom, url, logo] of l) { const a = document.createElement("a"), b = document.createElement("b"); a.href = url; if (/^data:image/.test(logo)) { const i = new Image(); i.src = logo; b.append(i); } else b.textContent = nom[0]; a.append(b, K.minuscules ? nom.toLowerCase() : nom); document.querySelector("nav").append(a); } }, () => {});
 </script></html>

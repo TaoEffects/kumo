@@ -11,22 +11,23 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
 <body><main><header><img alt=""><h1></h1><div class="choix"><button data-v="historique">traces de pattes</button><button data-v="favoris">coups de cœur</button></div></header><div class="outils"><input class="verre" placeholder="rechercher" spellcheck="false"><button class="verre" id="vider">tout effacer</button></div><div id="liste"></div></main>
 <script>
 const $ = s => document.querySelector(s), dire = m => webkit.messageHandlers.kumo.postMessage(m), el = (n, t, c) => { const e = document.createElement(n); if (t) e.textContent = t; if (c) e.className = c; return e; };
-$("header img").src = "chat-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
+const mot = k => K.minuscules ? (K.mots[k] ?? k).toLowerCase() : K.mots[k] ?? k; document.documentElement.lang = K.langue; $("input").placeholder = mot("accueil"); $("#vider").textContent = mot("toutEffacer"); for (const b of document.querySelectorAll("[data-v]")) b.textContent = mot(b.dataset.v);
+$("header img").src = K.chatIci + "-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
 const vue = () => location.hash == "#favoris" ? "favoris" : "historique"; let tout = [];
-const jour = new Intl.DateTimeFormat("fr", { weekday: "long", day: "numeric", month: "long" }), heure = new Intl.DateTimeFormat("fr", { timeStyle: "short" }), ici = new Date().setHours(0, 0, 0, 0);
+const jour = new Intl.DateTimeFormat(K.langue, { weekday: "long", day: "numeric", month: "long" }), heure = new Intl.DateTimeFormat(K.langue, { timeStyle: "short" }), ici = new Date().setHours(0, 0, 0, 0);
 function dessiner() {
   const q = $("input").value.trim().toLowerCase(), v = vue(), L = $("#liste"); L.replaceChildren(); let quand, carte;
   for (const [u, t, d] of tout.filter(x => !q || (x[0] + " " + x[1]).toLowerCase().includes(q)).slice(0, 400)) {
-    const D = new Date(d * 1000), n = Math.round((new Date(D).setHours(0, 0, 0, 0) - ici) / 864e5), nom = v == "favoris" ? "" : n == 0 ? "aujourd'hui" : n == -1 ? "hier" : jour.format(D);
+    const D = new Date(d * 1000), n = Math.round((new Date(D).setHours(0, 0, 0, 0) - ici) / 864e5), nom = v == "favoris" ? "" : n == 0 ? mot("aujourdhui") : n == -1 ? mot("hier") : jour.format(D);
     if (nom !== quand) { quand = nom; if (nom) L.append(el("h2", nom)); L.append(carte = el("div", "", "carte verre")); }
     const r = el("div", "", "rang"), s = el("span"), x = el("button", "✕", "x"); let h = u; try { h = new URL(u).hostname.replace(/^www\./, ""); } catch {}
     s.append(el("b", t || h), el("small", h)); r.append(s); if (v == "historique") r.append(el("time", heure.format(D))); r.append(x); carte.append(r);
     r.onclick = () => dire({ aller: u }); x.onclick = e => { e.stopPropagation(); dire({ enlever: u, de: v }); tout = tout.filter(y => y[0] != u); r.remove(); };
   }
-  if (!L.firstChild) L.append(el("div", v == "favoris" ? "aucun coup de cœur pour l'instant." : "aucune trace de patte par ici.", "carte verre rien"));
+  if (!L.firstChild) L.append(el("div", mot(v == "favoris" ? "videFavoris" : "videHistorique"), "carte verre rien"));
 }
-async function charger() { const v = vue(); document.title = $("h1").textContent = v == "favoris" ? "coups de cœur" : "traces de pattes"; $("#vider").style.display = v == "favoris" ? "none" : ""; for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", b.dataset.v == v); tout = await (await fetch("kumo://donnees/" + v + ".json")).json(); dessiner(); }
+async function charger() { const v = vue(); document.title = $("h1").textContent = mot(v); $("#vider").style.display = v == "favoris" ? "none" : ""; for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", b.dataset.v == v); tout = await (await fetch("kumo://donnees/" + v + ".json")).json(); dessiner(); }
 for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => { location.hash = b.dataset.v; }; addEventListener("hashchange", charger); $("input").oninput = dessiner;
-let sur = 0; $("#vider").onclick = e => { if (!sur) { sur = 1; e.target.textContent = "vraiment ?"; setTimeout(() => { sur = 0; e.target.textContent = "tout effacer"; }, 3000); return; } dire({ vider: true }); tout = []; dessiner(); };
+let sur = 0; $("#vider").onclick = e => { if (!sur) { sur = 1; e.target.textContent = mot("vraiment"); setTimeout(() => { sur = 0; e.target.textContent = mot("toutEffacer"); }, 3000); return; } dire({ vider: true }); tout = []; dessiner(); };
 charger();
 </script></html>

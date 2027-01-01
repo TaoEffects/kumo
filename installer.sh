@@ -1,6 +1,6 @@
 #!/bin/sh
 # Installe Kumo : prend Firefox ESR chez Mozilla, vérifie chaque empreinte, puis construit l'app sur ce Mac.
-# Ton Firefox et tes données ne sont pas touchés : Kumo a son propre profil.
+# Un Firefox déjà installé et ses données ne sont pas touchés : Kumo a son propre profil.
 set -e
 cd "$(dirname "$0")"
 V=153.9.0esr; F="https://releases.mozilla.org/pub/firefox/releases/$V/mac"; M=https://addons.mozilla.org/firefox/downloads/file

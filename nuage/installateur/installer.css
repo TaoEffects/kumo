@@ -1,0 +1,31 @@
+/* L'installateur reprend les cartes des réglages ; ici, seulement ce qui lui est propre. */
+html, body { user-select: none; -webkit-user-select: none; overflow: hidden; }
+body { font-size: 1rem; }
+main, #route { transition: opacity .35s, transform .5s var(--doux); }
+.part main { opacity: 0; transform: scale(.97); pointer-events: none; }
+[hidden] { display: none !important; }
+
+.deux { position: absolute; right: 1.5rem; top: 1.75rem; font-size: .9rem; color: var(--k-encre2); } section:has(> .deux) { position: relative; }
+.moteurs { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-top: 1rem; flex: 1; }
+.tuile { box-sizing: border-box; position: relative; text-align: start; padding: 1rem 1.1rem; border-radius: 1.3rem; display: flex; flex-direction: column; gap: .25rem; background: rgb(from var(--k-encre) r g b / .05); color: var(--k-encre2); transition: background-color .25s, color .25s, box-shadow .25s var(--doux), transform .35s var(--doux);
+  & b { font: 450 1.35rem/1.2 var(--serif); } & small { font-size: .84rem; line-height: 1.35; flex: 1; } & em { font-style: normal; font-size: .84rem; }
+  &:hover { transform: translateY(-2px); } &:active { transform: scale(.98); transition-duration: .06s; }
+  &::after { content: ""; position: absolute; right: 1rem; top: 1.05rem; width: 1.2rem; height: 1.2rem; border-radius: .42rem; box-shadow: inset 0 0 0 1.5px rgb(from var(--k-encre) r g b / .28); transition: background-color .25s, box-shadow .25s; }
+  &[aria-pressed="true"] { background: color-mix(in srgb, var(--k-lentille) 62%, transparent); box-shadow: 0 0 0 2px var(--k-accent); & b, & em { color: var(--k-encre); } &::after { background: var(--k-accent) url(coche.svg) center / 74% no-repeat; box-shadow: none; } } }
+.base { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--k-encre2); transition: opacity .25s; & > .choix { margin: 0 0 0 auto; width: 13rem; } &.seul { opacity: .35; pointer-events: none; } }
+.ligne > em { font-style: normal; font-size: .84rem; color: var(--k-encre2); white-space: nowrap; }
+.ligne:disabled { opacity: .38; }
+.chat > i { width: 4.4rem; height: 4.4rem; border-radius: 1.25rem; }
+.vignettes.chats { gap: .6rem; } .vignettes.ciels .vignette > i { height: 4.9rem; }
+section.pied { padding: .8rem .9rem .8rem 1.5rem; & p { margin: 0; flex: 1; line-height: 1.35; & small { display: block; font-size: .84rem; color: var(--k-encre2); } } }
+.grand { height: 2.9rem; padding: 0 1.7rem; border-radius: 1.45rem; background: var(--k-accent); color: var(--k-carte); font-size: 1.05rem; font-weight: 500; transition: transform .35s var(--doux), filter .2s, opacity .2s; &:hover { filter: brightness(1.06); transform: translateY(-1px); } &:active { transform: scale(.97); transition-duration: .06s; } &:disabled { opacity: .35; pointer-events: none; } }
+.doux { height: 2.4rem; padding: 0 1.1rem; border-radius: 1.2rem; color: var(--k-encre2); transition: background-color .2s, color .2s; &:hover { background: rgb(from var(--k-encre) r g b / .08); color: var(--k-encre); } }
+
+/* En route : le chat attend au-dessus de la barre qui se remplit. */
+#route { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.1rem; text-align: center; animation: monte .6s var(--doux) both;
+  & img { width: 15rem; height: 15rem; object-fit: contain; animation: flotte 4.5s ease-in-out infinite; } & h2 { font-size: 2.3rem; } & p { margin: 0; color: var(--k-encre2); min-height: 1.45em; max-width: 32rem; }
+  & .barre { width: 26rem; height: .7rem; border-radius: .35rem; overflow: hidden; background: rgb(from var(--k-encre) r g b / .1); & > i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, rgb(var(--k-teinte2)), var(--k-accent)); transform-origin: 0 50%; transform: translateX(calc(-100% + var(--part, 0) * 100%)); transition: transform .5s var(--doux); } }
+  & .bas { display: flex; gap: .6rem; height: 2.9rem; align-items: center; } }
+#route ul { list-style: none; margin: 0; padding: 1.1rem 1.6rem; border-radius: 1.75rem; width: 40rem; text-align: start; & > li { padding: .6rem 0; line-height: 1.4; & + li { border-top: 1px solid rgb(from var(--k-encre) r g b / .09); } } }
+#route:has(ul) img { width: 8rem; height: 8rem; }
+@keyframes flotte { 50% { transform: translateY(-.7rem); } }

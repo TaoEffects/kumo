@@ -2,7 +2,7 @@
 prepare (copie et signe l'app), local, annuler, youtube (deux téléchargements), maj (reprend yt-dlp chez GitHub, 56 Mo)."""
 import http.server, json, os, re, shutil, subprocess, sys, threading, time, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pilote import Kumo, R
-APP = f"{R}/app/Kumo-attraper.app"; RES = APP + "/Contents/Resources"; PROFIL = f"{R}/profil-essai/2899"; RECU = PROFIL + "-recu"; FF = f"{R}/telechargements/outils/ffmpeg"
+APP = f"{R}/app/Kumo-attraper.app"; RES = APP + "/Contents/Resources"; PROFIL = f"{R}/profil-essai/2899"; RECU = PROFIL + "-recu"; FF = f"{R}/telechargements/essais/ffmpeg-complet"  # le ffmpeg complet, pour fabriquer et relire les vidéos d essai
 ESSAI = PROFIL + "-source"; PORT = 8950; ICI = f"http://127.0.0.1:{PORT}"
 BUNNY = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"  # Big Buck Bunny, Blender Foundation, licence libre, 10 min 35
 rates = 0
@@ -112,7 +112,7 @@ def annuler():
     lancer(k, ICI + "/petit.mp4", "mp4"); k.js("await T.annuler();return 1"); dit("annuler tout de suite", attendre(k)[0].get("code") == "annule" and restes() == ([], []))
     lancer(k, ICI + "/lent-gros.mp4", "mp4"); couper(k, "annuler pendant le téléchargement", lambda a: (etape()["part"] or 0) > .02)
     lancer(k, ICI + "/long.m4a", "mp3"); couper(k, "annuler pendant la conversion", lambda a: any("ffmpeg -" in x and "libmp3lame" in x for x in a[0]), 2)
-    lancer(k, "https://www.youtube.com/watch?v=aqz-KE-bpKQ", "mp4"); couper(k, "annuler pendant que deno travaille", lambda a: any("outils/deno run" in x for x in a[0]), 2)
+    lancer(k, "https://www.youtube.com/watch?v=aqz-KE-bpKQ", "mp4"); couper(k, "annuler pendant que kumo-js travaille", lambda a: any("kumo-js --script" in x for x in a[0]), 2)
     r, t = regarder(k, ICI + "/muet"); dit("un site qui n'en finit pas : pas plus de 20 s", r is None and t < 20 and restes() == ([], []), f"{t} s")
     lancer(k, ICI + "/long.m4a", "mp3")
     while len(restes()[0]) < 2: time.sleep(.05)

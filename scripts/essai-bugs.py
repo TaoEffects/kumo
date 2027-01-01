@@ -1,4 +1,4 @@
-import sys,json; sys.path.insert(0,sys.path[0]); from pilote import Kumo
+import sys,json; sys.path.insert(0,sys.path[0]); from pilote import Kumo; from flotter import FLOTTER
 W="""const att=ms=>new Promise(r=>setTimeout(r,ms)); const id=x=>document.getElementById(x), champ=id('urlbar'), ouvert=()=>champ.hasAttribute('k-ouvert')&&!champ.hasAttribute('k-ferme');
 const clic=(e,dx)=>{const b=e.getBoundingClientRect(),x=b.x+(dx??b.width/2),y=b.y+b.height/2;for(const [t,n] of [['mousemove',0],['mousedown',1],['mouseup',1]])window.synthesizeMouseEvent(t,x,y,{button:0,buttons:t=='mousedown'?1:0,clickCount:n},{})};
 const touche=(k,c)=>gURLBar.inputField.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k,keyCode:c,bubbles:true,cancelable:true}));"""
@@ -23,6 +23,7 @@ T=[("clic sur l'onglet ouvert","clic(gBrowser.selectedTab,30);await att(600);ret
 ("aucun reste de translate","return [...gBrowser.tabs].every(t=>!t.style.translate&&!t.style.clipPath&&!t.hasAttribute('k-part'))"),
 ("aucune erreur","const m=Services.console.getMessageArray().map(m=>m.message).filter(m=>/kumo\\/|kumo :/.test(m)&&/rror/.test(m));return m.length?m.slice(0,4):true")]
 with Kumo(2860, rejoindre=True) as k:
+    print('cachée avant/après :', k.js('return window.isFullyOccluded'), k.js(FLOTTER))
     k.js("Cc['@mozilla.org/widget/macdocksupport;1'].getService(Ci.nsIMacDockSupport).activateApplication(true);window.focus();gBrowser.selectedBrowser.focus();await new Promise(r=>setTimeout(r,700))")
     for n,c in T:
         r=k.js(W+c); print("ok " if r is True else "NON", n, "" if r is True else json.dumps(r,ensure_ascii=False)[:400], flush=True)

@@ -2,7 +2,7 @@
 import { mot, langue, el, icone, petit, chat, ouvrir, fenetre } from "chrome://kumo/content/commun.js";
 import { PlacesUtils } from "resource://gre/modules/PlacesUtils.sys.mjs";
 
-const VUES = ["motsdepasse", "historique", "favoris"], main = document.querySelector("main");
+const VUES = [...(window.kumoSafari ? [] : ["motsdepasse"]), "historique", "favoris"], main = document.querySelector("main");
 const liste = el("div", { class: "liste" }), champ = el("input", { type: "text", spellcheck: "false" }), actions = el("span", { style: "display: contents" }), tete = el("div");
 const onglets = el("div", { class: "choix", role: "group" }, ...VUES.map(v => el("button", { "data-vue": v, onclick: () => { location.hash = v; } }, mot(v))));
 const titre = el("h1");
@@ -141,7 +141,7 @@ const REMPLIR = { motsdepasse, historique, favoris };
 const ACTIONS = {
   motsdepasse: () => [action("ajouter", () => formulaire()), action("importer", guide)],
   historique: () => [action("effacerHistorique", () => { ChromeUtils.importESModule("resource:///modules/Sanitizer.sys.mjs").Sanitizer.showUI(fenetre); })],
-  favoris: () => [action("organiser", () => fenetre.kumo.organiser())],
+  favoris: () => window.kumoSafari ? [] : [action("organiser", () => fenetre.kumo.organiser())],
 };
 let tour = 0;
 async function dessiner() {

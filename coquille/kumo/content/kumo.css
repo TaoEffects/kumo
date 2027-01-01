@@ -238,6 +238,12 @@ body {
 .search-one-offs { display: none !important; }
 
 #k-feux { display: none; }
+/* Plein écran sur Mac : macOS emporte ses trois pastilles. Les nôtres prennent leur place, à la même taille. */
+  :root[inFullscreen]:not([inDOMFullscreen]) { & .titlebar-buttonbox-container { display: none !important; }
+    & #k-feux { display: flex; align-items: center; gap: 9px; box-sizing: border-box; width: 78px; height: 100%; padding-inline-start: 12px; flex: none; position: relative; z-index: 2; } }
+  .k-feu { appearance: none; border: 0; padding: 0; margin: 0; width: 14px; height: 14px; border-radius: 7px; display: grid; place-items: center; -moz-window-dragging: no-drag;
+    & > svg { width: 14px; height: 14px; fill: none; stroke: rgb(0 0 0 / .6); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; } &:active { filter: brightness(.8); } }
+  #k-feux:hover svg { opacity: 1; } #k-fermer { background: #ff5f57; } #k-reduire { background: #febc2e; } #k-agrandir { background: #28c840; }
 
 /* ---- Petite fenêtre : l'essentiel seulement ---- */
 :root[k-petit] { #k-avancer, #k-partager { display: none; } .tabbrowser-tab[selected] .tab-label-container { min-width: 0; } #TabsToolbar .titlebar-buttonbox-container { padding-inline-end: 0; } }

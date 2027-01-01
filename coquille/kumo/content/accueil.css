@@ -18,7 +18,7 @@ nav > a > b > svg { width: 1.95rem; height: 1.95rem; stroke: var(--k-accent); st
 nav > a:is(:hover, :focus-visible) { color: var(--k-encre); outline: 0; & > b { transform: translateY(-.2rem); background-color: color-mix(in srgb, var(--k-lentille) 70%, transparent); } }
 nav > a:focus-visible > b { outline: 2px solid var(--k-accent); outline-offset: 2px; }
 nav > a:active > b { transform: scale(.94); transition-duration: .06s; }
-body > p { position: fixed; bottom: 1.25rem; margin: 0; font: 400 1rem "Hiragino Mincho ProN", serif; color: var(--k-encre2); opacity: .6; }
+body > p { position: fixed; inset: auto 0 1.25rem; text-align: center; margin: 0; font: 400 1rem "Hiragino Mincho ProN", serif; color: var(--k-encre2); opacity: .6; }
 @media (max-height: 560px) { .chat { width: 7.5rem; height: 7.5rem; } h1 { margin-bottom: 1.125rem; } body > p { display: none; } }
 @keyframes monte { from { opacity: 0; transform: translateY(0.75rem); } }
 @keyframes pose { from { opacity: 0; transform: translateY(1rem) scale(.94); } }

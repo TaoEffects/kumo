@@ -10,6 +10,6 @@ find "$A/Contents/Frameworks" -type f -path '*/Helpers/*' -perm +111 | while rea
 for f in "$A"/Contents/Frameworks/*.dylib; do s "$f"; done; for f in JavaScriptCore WebGPU WebInspectorUI WebCore WebKitLegacy WebKit; do s "$A/Contents/Frameworks/$f.framework"; done
 for f in "$A"/Contents/XPCServices/*.xpc; do s "$f"; done; s "$A"; codesign --verify --deep --strict "$A"
 ! grep -rqaF "$HOME/" "$A" 2>/dev/null || { echo "ARRÊT : il reste un chemin personnel"; exit 1; }
-[ "$(cat "$A/Contents/Resources/pages/raccourcis.json")" = "[]" ] || { echo "ARRÊT : raccourcis personnels"; exit 1; }
+[ "$(cat "$A/Contents/Resources/safari/pages/raccourcis.json")" = "[]" ] || { echo "ARRÊT : raccourcis personnels"; exit 1; }
 mkdir -p app/publier; rm -f "app/publier/Kumo-leger-iPad-$1.zip"; ditto -c -k --keepParent "$A" "app/publier/Kumo-leger-iPad-$1.zip"
 ( cd app/publier; shasum -a 256 "Kumo-leger-iPad-$1.zip" | tee "Kumo-leger-iPad-$1.zip.sha256" )

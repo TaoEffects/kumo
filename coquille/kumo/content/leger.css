@@ -19,6 +19,7 @@
     & > svg { width: 26px; height: 26px; border-radius: 13px; fill: none; stroke: rgb(0 0 0 / .55); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     &:active > svg { opacity: .6; } }
   #k-fermer > svg { background: #f4695f; } #k-reduire > svg { background: #f5bd4c; } #k-agrandir > svg { background: #62c554; }
+  #k-feux { width: auto !important; gap: 0 !important; padding: 0 !important; } .k-feu { background: none !important; & > svg { opacity: 1 !important; } &:active { filter: none; } }
   :root[inFullscreen] & #k-feux { display: flex; }
 
   /* Onglets : plus larges, avec une vraie croix. */

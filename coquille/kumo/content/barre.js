@@ -674,7 +674,7 @@
     p.openPopup(barre, "bottomright topright", -10, 4);
     return p;
   }
-  const ligne = (p, nom, action, texte = mot(nom)) => el("button", { class: "k-ligne", role: "menuitem", onclick: e => { p.hidePopup(); action(e); } }, ...(TRACES[nom] ? [icone(nom)] : []), el("span", {}, texte));
+  const ligne = (p, nom, action, texte = mot(nom)) => el("button", { class: "k-ligne", role: "menuitem", onclick: e => { p.hidePopup(); action(e); } }, ...(TRACES[nom] || LETTRES[nom] ? [icone(nom)] : []), el("span", {}, texte));
   const trait = () => el("div", { class: "k-trait" });
   function bascule(nom, actif, action) {
     const b = el("button", { class: "k-ligne", role: "menuitemcheckbox", "aria-checked": actif, onclick: async () => {
@@ -683,15 +683,6 @@
       await action(suite);
     } }, icone(nom), el("span", {}, mot(nom)), el("i", { class: "k-bascule" }));
     return b;
-  }
-  const THEMES = { ambre: "#f0a05e", sauge: "#79b696", violette: "#9161f4", nuit: "#4a63d8" };
-  function choix(reglage, valeurs) {
-    const boutons = valeurs.map(([v, contenu]) => el("button", { title: mot(v), "aria-label": mot(v), "aria-pressed": Services.prefs.getCharPref("kumo." + reglage) == v, onclick: e => {
-      Services.prefs.setCharPref("kumo." + reglage, v);
-      for (const b of boutons) b.setAttribute("aria-pressed", b == e.currentTarget);
-      setTimeout(lueur, 500);
-    } }, contenu));
-    return el("div", { class: "k-choix", role: "group" }, ...boutons);
   }
   function ligneZoom() {
     const valeur = el("button", { title: "100 %", onclick: () => { FullZoom.reset(); bientot(); } });
@@ -721,24 +712,26 @@
     const ext = WebExtensionPolicy.getByID(UBLOCK)?.extension;
     if (ext) ExtensionParent.apiManager.global.browserActionFor(ext).triggerAction(window);
   }
+  const { Moteur } = ChromeUtils.importESModule("resource://kumo/moteur.sys.mjs");
+  function changerMoteur() { if (Services.prompt.confirm(window, mot("versSafari"), mot("moteurDemande"))) Moteur.partir(window).catch(Cu.reportError); }
   function ouvrirMenu() {
     const dixten = Kumo.dixten(window);
-    panneau("points", points, p => [
-      ligneZoom(),
-      trait(),
-      ligne(p, "lien", copierLien),
-      ligne(p, "historique", () => ouvrirBiblio("historique")),
-      ligne(p, "favoris", () => ouvrirBiblio("favoris")),
-      ligne(p, "motsdepasse", () => ouvrirBiblio("motsdepasse")),
-      ligne(p, "telechargements", () => setTimeout(ouvrirAttraper, 180)),
-      trait(),
-      ...(/^https?$/.test(gBrowser.currentURI.scheme) ? [ligne(p, "traduire", () => id("translations-button").click())] : []),
-      ligne(p, "ublock", ouvrirUblock),
-      ...(dixten ? [bascule("dixten", dixten.allume, dixten.changer)] : []),
-      trait(),
-      choix("theme", Object.keys(THEMES).map(t => [t, el("i", { style: `background: ${THEMES[t]}` })])),
-      ligne(p, "reglages", ouvrirReglages),
-    ]);
+    // Les pubs, les couleurs et le moteur se règlent dans les petits réglages.
+    panneau("points", points, p => {
+      const page = [...(/^https?$/.test(gBrowser.currentURI.scheme) && id("translations-button") ? [ligne(p, "traduire", () => id("translations-button").click())] : []), ...(dixten ? [bascule("dixten", dixten.allume, dixten.changer)] : [])];
+      return [
+        ligneZoom(),
+        trait(),
+        ligne(p, "lien", copierLien),
+        ligne(p, "historique", () => ouvrirBiblio("historique")),
+        ligne(p, "favoris", () => ouvrirBiblio("favoris")),
+        ligne(p, "motsdepasse", () => ouvrirBiblio("motsdepasse")),
+        ligne(p, "telechargements", () => setTimeout(ouvrirAttraper, 180)),
+        trait(),
+        ...(page.length ? [...page, trait()] : []),
+        ligne(p, "reglages", ouvrirReglages),
+      ];
+    });
   }
   function ouvrirPartage() {
     const uri = gBrowser.currentURI.spec, titre = gBrowser.contentTitle;
@@ -834,7 +827,23 @@
     for (const e of DEHORS.split(" ").map(id)) if (e) { e.hidden = true; e.setAttribute("collapsed", "true"); }
     id("toolbar-context-menu")?.addEventListener("popupshowing", e => { if (e.target.id == "toolbar-context-menu") e.preventDefault(); }, true);
   }
+  // Un seul zoom pour tous les sites : celui qu'on choisit devient le zoom de départ partout, et les anciens réglages site par site s'effacent.
+  const ZOOM = "browser.content.full-zoom";
+  function zoomer(v) {
+    v = Math.round(v * 100) / 100;
+    Services.prefs.setStringPref("kumo.zoom", String(v));
+    const cps = Cc["@mozilla.org/content-pref/service;1"].getService(Ci.nsIContentPrefService2);
+    cps.removeByName(ZOOM, null, { handleCompletion: () => cps.setGlobal(ZOOM, v, null), handleError() {}, handleResult() {} });
+    for (const n of gBrowser.browsers) if (/^(https?|file)$/.test(n.currentURI?.scheme)) try { n.fullZoom = v; } catch {}
+  }
+  function unifierZoom() {
+    for (const f of ["enlarge", "reduce", "reset"]) {
+      const origine = FullZoom[f].bind(FullZoom);
+      FullZoom[f] = async (...a) => { if (f == "reset") ZoomManager.zoom = 1; else await origine(...a); zoomer(ZoomManager.zoom); };
+    }
+  }
   function brancher() {
+    if (!window.kumoSafari) unifierZoom();
     epurer();
     // Toutes les demandes (clé de sécurité, caméra, position, mots de passe) sortent de l'onglet ouvert.
     // Sans ça, Firefox les accroche à une icône cachée : elles s'ouvrent et se referment en boucle, invisibles.
@@ -942,7 +951,7 @@
     if (Services.prefs.getBoolPref(PLEIN, false) && window.toolbar.visible && !window.fullScreen) setTimeout(() => { window.fullScreen = true; }, 150);
     let plein = 0;
     addEventListener("fullscreen", () => { clearTimeout(plein); plein = setTimeout(() => { if (!sortie && !document.fullscreenElement && !document.documentElement.hasAttribute("inDOMFullscreen") && leger()) Services.prefs.setBoolPref(PLEIN, window.fullScreen); }, 1500); });
-    window.kumo = { trier, ouvrirUblock, chercher, ouvrirMenu, ouvrirPartage, lueur, ranger, video, ouvrirAttraper, ouvrirBiblio, organiser: () => organiser(), ouvrirPage };
+    window.kumo = { zoomer, trier, ouvrirUblock, chercher, ouvrirMenu, ouvrirPartage, lueur, ranger, video, ouvrirAttraper, ouvrirBiblio, organiser: () => organiser(), ouvrirPage, changerMoteur, quitter: () => quitter() };
   }
   // Les réglages de Kumo d'abord ; ceux de Firefox restent accessibles depuis cette page.
   const reglages = window.openPreferences;

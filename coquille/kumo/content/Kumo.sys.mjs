@@ -9,6 +9,22 @@ const DIXTEN = "{59812185-ea92-4cca-8ab7-cfcacee81281}";
 // Chaque ciel a son chat ; kumo.chat permet d'en choisir un autre.
 export const CHATS = { ambre: "A4", sauge: "B3", violette: "B4", nuit: "B2" };
 
+// Le garde : même si un réglage change, ni le moteur ni une extension ne parlent à un serveur de mesure ou de publicité. Les pages des sites, elles, sont l'affaire d'uBlock.
+const MESURE = /(^|\.)(bugsnag\.com|telemetry\.mozilla\.(org|com)|ads\.mozilla\.org|(contile|merino|topsites|classify-client|dap)\.services\.mozilla\.com|spocs\.(getpocket|mozilla)\.(com|net)|normandy\.(cdn|services)\.mozilla\.(net|com)|crash-(reports|stats)\.mozilla\.(com|org)|api\.divviup\.org|mozilla\.fastly-edge\.com)$/;
+export const GARDE = {
+  arretes: [],
+  observe(c) {
+    try {
+      c.QueryInterface(Ci.nsIHttpChannel);
+      if (!MESURE.test(c.URI.host)) return;
+      const p = c.loadInfo.triggeringPrincipal;
+      if (p?.isContentPrincipal && !p.addonId) return;
+      c.cancel(Cr.NS_ERROR_BLOCKED_BY_POLICY);
+      this.arretes.push(c.URI.host);
+    } catch {}
+  },
+};
+
 export const Kumo = {
   chat() {
     const choix = Services.prefs.getCharPref("kumo.chat", "auto");
@@ -121,7 +137,9 @@ export const Kumo = {
       safeForUntrustedWebProcess: true, // demandé par les Firefox récents, sinon ignoré sans rien dire
     });
     // Le lecteur de vidéos protégées ne vient que si on l'a demandé.
-    Services.prefs.addObserver("media.eme.enabled", () => Services.prefs.setBoolPref("media.gmp-widevinecdm.enabled", Services.prefs.getBoolPref("media.eme.enabled")));
+    const protegees = () => { const v = Services.prefs.getBoolPref("media.eme.enabled"); for (const n of ["media.gmp-widevinecdm.enabled", "media.gmp-provider.enabled", "media.gmp-manager.updateEnabled"]) if (Services.prefs.getBoolPref(n, false) != v) Services.prefs.setBoolPref(n, v); };
+    Services.prefs.addObserver("media.eme.enabled", protegees); protegees();
+    Services.obs.addObserver(GARDE, "http-on-modify-request");
     this.sitesLegers();
     Services.prefs.addObserver("kumo.leger", () => this.sitesLegers());
   },
@@ -191,6 +209,7 @@ export const Kumo = {
         for (const n of ["kumo.theme", "kumo.chat", "kumo.mode", "kumo.sombre"]) Services.prefs.addObserver(n, refaire);
         sujet.requestIdleCallback(refaire, { timeout: 4000 });
       }
+      if (!this.repris) { this.repris = true; ChromeUtils.importESModule("resource://kumo/moteur.sys.mjs").Moteur.arriver(sujet).catch(Cu.reportError); }
       if (!this.docke) { this.docke = true; try { this.dock(); } catch (e) { Cu.reportError(e); } }
       return;
     }

@@ -51,3 +51,8 @@ section > .choix:last-child { margin-top: auto; }
 header { position: relative; align-self: stretch; }
 header > .choix { position: absolute; right: 0; top: 50%; translate: 0 -50%; margin: 0; width: 15.5rem; }
 @media (width < 860px) { header > .choix { position: static; translate: none; } }
+
+/* Le moteur, dans « le reste ». */
+.choix.moteur { margin: 0; width: 9.6rem; flex: none; }
+section.large:has(.moteur) { gap: 1.1rem; & > .liens > button { padding: 0 .58rem; } }
+.ligne > .choix.moteur { width: auto; padding: .2rem; & > button { padding: 0 .9rem; height: 1.8rem; } }

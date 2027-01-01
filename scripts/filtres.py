@@ -1,7 +1,7 @@
 """Transforme des listes anti-pub (format EasyList) en règles que WebKit applique lui-même, sans extension.
 filtres.py sortie/   -> pubs-N.json (30 000 règles au plus chacun : la compilation tient dans 2 Go de mémoire)"""
 import sys,re,json,os,subprocess
-S=sys.argv[1]; os.makedirs(S,exist_ok=True); D=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"telechargements/filtres")
+S=sys.argv[1]; os.makedirs(S,exist_ok=True); D=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),"telechargements/filtres"); os.makedirs(D,exist_ok=True)
 LISTES={"easylist":"https://easylist.to/easylist/easylist.txt","easyprivacy":"https://easylist.to/easylist/easyprivacy.txt","fr":"https://easylist-downloads.adblockplus.org/liste_fr.txt"}
 TYPES={"script":"script","image":"image","stylesheet":"style-sheet","font":"font","media":"media","xmlhttprequest":"raw","websocket":"raw","ping":"raw","other":"raw","object":"media","popup":"popup","subdocument":"document"}
 bloque,laisse,cache,jamais=[],[],{},{}; generiques=[]; refus=0
@@ -60,7 +60,7 @@ def cosmetique(l):
     else: cache.setdefault(tuple(sorted("*"+x for x in dom if x[0]!="~" and "*" not in x)),[]).append(sel)
 for n,u in LISTES.items():
     p=f"{D}/{n}.txt"
-    if not os.path.exists(p): subprocess.run(["curl","-fsSL","--proto","=https","--max-time","40","-o",p,u],check=True)
+    if not os.path.exists(p): subprocess.run(["curl","-fsSL","--proto","=https","--max-time","40","-o",p+".part",u],check=True); os.replace(p+".part",p)
     for l in open(p,encoding="utf8",errors="ignore"):
         l=l.strip()
         if not l or l[0] in "![": continue

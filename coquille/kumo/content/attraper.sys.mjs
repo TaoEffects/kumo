@@ -1,4 +1,4 @@
-// Attraper : enregistre la vidéo ou le son d'une page, avec yt-dlp, deno et ffmpeg rangés dans l'app.
+// Attraper : enregistre la vidéo ou le son d'une page, avec yt-dlp, kumo-js et ffmpeg rangés dans l'app.
 import { Subprocess } from "resource://gre/modules/Subprocess.sys.mjs";
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
@@ -22,20 +22,20 @@ const PHRASES = {
   absent: "Il manque les outils pour attraper les vidéos.",
   annule: "Annulé.",
   protegee: "Cette vidéo est protégée : on ne peut pas l'attraper.",
-  direct: "C'est du direct : attends la fin pour l'attraper.",
-  liste: "Ouvre d'abord une vidéo.",
-  robot: "Le site veut vérifier que tu n'es pas un robot. Réessaie plus tard.",
+  direct: "C'est du direct : à attraper une fois fini.",
+  liste: "Aucune vidéo ouverte.",
+  robot: "Le site veut vérifier que ce n'est pas un robot. À réessayer plus tard.",
   privee: "Cette vidéo est privée.",
   age: "Cette vidéo est réservée aux adultes connectés.",
-  pays: "Cette vidéo n'est pas disponible dans ton pays.",
+  pays: "Cette vidéo n'est pas disponible dans ce pays.",
   compte: "Il faut être connecté au site pour voir cette vidéo.",
   disparue: "Cette vidéo n'existe plus.",
   rien: "Aucune vidéo trouvée sur cette page.",
-  refus: "Le site a refusé. Réessaie plus tard.",
+  refus: "Le site a refusé. À réessayer plus tard.",
   internet: "Pas d'internet, ou le site ne répond pas.",
   place: "Il n'y a plus assez de place sur le Mac.",
   empreinte: "La mise à jour reçue est abîmée : rien n'a changé.",
-  rate: "Ça n'a pas marché. Réessaie plus tard.",
+  rate: "Ça n'a pas marché. À réessayer plus tard.",
 };
 // Ce que dit yt-dlp, du plus précis au plus vague.
 const SIGNES = [
@@ -100,7 +100,7 @@ class Travail {
   async lancer(command, args, ligne) {
     const proc = await Subprocess.call({
       command, arguments: args, stderr: "pipe", workdir: this.dossier,
-      environment: { PATH: "/usr/bin:/bin", HOME: this.dossier, TMPDIR: this.dossier, DENO_DIR: join(CACHE, "deno"), LANG: "en_US.UTF-8" },
+      environment: { PATH: "/usr/bin:/bin", HOME: this.dossier, TMPDIR: this.dossier, LANG: "en_US.UTF-8" },
     });
     this.pid = proc.pid;
     if (this.arrete) tuer(proc.pid);
@@ -127,7 +127,7 @@ class Travail {
     await IOUtils.makeDirectory(this.dossier);
     const { exitCode, erreurs } = await this.lancer((await choisir()).chemin, [
       "--no-config", "--no-plugin-dirs", "--no-warnings", "--no-playlist", "--playlist-items", "1", "--cache-dir", CACHE, "--socket-timeout", "15",
-      "--no-js-runtimes", "--js-runtimes", "deno:" + join(OUTILS, "deno"), "--ffmpeg-location", join(OUTILS, "ffmpeg"), ...args, "--", url,
+      "--no-js-runtimes", "--js-runtimes", "quickjs:" + join(OUTILS, "kumo-js"), "--ffmpeg-location", join(OUTILS, "ffmpeg"), ...args, "--", url,
     ], ligne);
     if (exitCode) throw comprendre(erreurs);
   }
@@ -153,7 +153,7 @@ const INFOS = "%(.{title,duration,thumbnail,is_live,requested_formats})j";
 
 export const Attraper = {
   // Vrai si les trois programmes sont là.
-  pret: () => [["yt-dlp", PROGRAMME], ["deno"], ["ffmpeg"]].every(n => new lazy.FileUtils.File(join(OUTILS, ...n)).exists()),
+  pret: () => [["yt-dlp", PROGRAMME], ["kumo-js"], ["ffmpeg"]].every(n => new lazy.FileUtils.File(join(OUTILS, ...n)).exists()),
 
   // Ce qu'il y a à attraper sur cette page, ou null. Jamais plus de 20 secondes.
   async regarder(url) {

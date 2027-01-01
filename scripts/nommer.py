@@ -16,12 +16,13 @@ for z in [R+"/omni.ja",R+"/browser/omni.ja",*glob.glob(R+"/distribution/extensio
             if u!=t:
                 c=f"{R}/kumo/content/l10n/{m[1]}/{m[2]}"; os.makedirs(os.path.dirname(c),exist_ok=True); open(c,"w",encoding="utf8").write(u); n+=1
 # Demandes de macOS (caméra, dossiers…) et fiche de l'app
-U={"NSCameraUsageDescription":"Seuls les sites que tu autorises pourront utiliser la caméra.","NSMicrophoneUsageDescription":"Seuls les sites que tu autorises pourront utiliser le micro.","NSAppleEventsUsageDescription":"Kumo communique avec d'autres apps quand tu le demandes."}
+U={"NSBluetoothAlwaysUsageDescription":"Pour se connecter à un site avec les clés d'un iPhone.","NSCameraUsageDescription":"Seuls les sites autorisés pourront utiliser la caméra.","NSMicrophoneUsageDescription":"Seuls les sites autorisés pourront utiliser le micro.","NSAppleEventsUsageDescription":"Kumo communique avec d'autres apps seulement sur demande."}
 for p in glob.glob(A+"/Contents/**/Info.plist",recursive=True):
     with open(p,"rb") as f: d=plistlib.load(f)
     o=dict(d)
+    if p==A+"/Contents/Info.plist": d["NSBluetoothAlwaysUsageDescription"]=U["NSBluetoothAlwaysUsageDescription"]
     for k,v in d.items():
-        if k.endswith("UsageDescription"): d[k]=U.get(k) or ("Seuls les sites que tu autorises pourront connaître ta position." if "Location" in k else "Kumo ouvre et enregistre tes fichiers quand tu le demandes.")
+        if k.endswith("UsageDescription"): d[k]=U.get(k) or ("Seuls les sites autorisés pourront connaître la position." if "Location" in k else "Kumo ouvre et enregistre des fichiers seulement sur demande.")
         elif k in ("CFBundleName","CFBundleDisplayName","CFBundleGetInfoString","CFBundleSpokenName","NSHumanReadableCopyright") and isinstance(v,str): d[k]=re.sub(r"Firefox A8X|Firefox ?ESR|Firefox|Nightly","Kumo",v)
     if d!=o:
         with open(p,"wb") as f: plistlib.dump(d,f)
