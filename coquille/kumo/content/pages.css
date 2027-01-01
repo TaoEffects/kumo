@@ -26,7 +26,9 @@ h1, h2 { font-family: "Newsreader Kumo", "Hiragino Mincho ProN", serif !importan
 moz-page-nav-button { --page-nav-button-indicator-width: 0px !important; --page-nav-button-indicator-color: var(--k-encre) !important; --page-nav-button-border-radius: 18px !important; --page-nav-button-padding: 11px 14px !important;
   --page-nav-button-background-color-selected: color-mix(in srgb, var(--k-lentille) 80%, transparent) !important; --page-nav-button-background-color-hover: rgb(from var(--k-encre) r g b / .075) !important; --icon-color: var(--k-accent) !important; }
 /* Tout au centre, pas collé en haut à gauche. */
-#preferences-stack, #preferences-body { justify-content: center; }
+#preferences-stack { grid-template-columns: minmax(0, 1fr) !important; } #preferences-stack > hbox { max-width: 1120px; width: 100%; margin-inline: auto !important; }
+.pane-container > *, .main-content { min-width: 0 !important; }
+@media (width < 900px) { #categories { width: 220px !important; margin-inline-end: 18px !important; } }
 .main-content { margin-inline: 0 !important; }
 setting-pane, .pane-container { width: min(100%, 720px) !important; max-width: 720px !important; margin-inline: auto !important; }
 moz-page-header { font-family: "Newsreader Kumo", "Hiragino Mincho ProN", serif !important; --font-weight-heading: 450; --font-size-xlarge: 30px; --font-size-heading-xlarge: 30px; }
@@ -36,7 +38,19 @@ setting-group { margin-block-end: 6px; }
 /* ---- Réglages : retirés ---- */
 #category-sync, #category-ai-features, #category-experimental, #category-more-from-mozilla, #category-general, #helpButton, #category-about-firefox,
 #policies-container-content, setting-pane::part(promo),
-setting-group:is([groupid="defaultBrowserHome"], [groupid="searchShortcuts"], [groupid="firefoxSuggest"], [groupid="browserTheme"], [groupid="relatedSettings"], [groupid="browserLayout"], [groupid="recommendations"], [groupid="dataCollection"], [groupid="support"]) { display: none !important; }
+setting-group:is([groupid="securityPrivacyStatus"], [groupid="defaultBrowserHome"], [groupid="searchShortcuts"], [groupid="firefoxSuggest"], [groupid="browserTheme"], [groupid="relatedSettings"], [groupid="browserLayout"], [groupid="recommendations"], [groupid="dataCollection"], [groupid="support"]) { display: none !important; }
 
 /* ---- Extensions : retirés ---- */
-recommended-addon-list, recommended-themes-section, recommended-footer, .category[name="discover"], .category[name="mlmodel"], #category-discover, [name="addons://discover/"], [name="addons://list/mlmodel"] { display: none !important; }
+.main-heading > .header-name > .main-search, search-addons, addon-page-header .search-label, .sidebar-footer-button[href*="support"], #help-button, .category-icon-wrapper, recommended-addon-list, recommended-themes-section, recommended-footer, .category[name="discover"], .category[name="mlmodel"], #category-discover, [name="addons://discover/"], [name="addons://list/mlmodel"] { display: none !important; }
+
+/* ---- Extensions : le reste à la couleur de Kumo ---- */
+moz-page-nav-button { --page-nav-button-text-color-selected: var(--k-encre) !important; --button-text-color-selected: var(--k-encre) !important; }
+.category[selected], .category[selected] * { color: var(--k-encre) !important; fill: var(--k-accent) !important; }
+.sticky-container, .main-heading { background: none !important; }
+.brand-logo, #addons-page .header-logo, page-nav-heading::part(logo), .sidebar-footer-list li:has([href*="support.mozilla"]), #categories > .category[name="theme"] { display: none !important; }
+moz-page-nav { --page-nav-heading-logo-size: 0px !important; }
+moz-page-nav-button[href*="support"], moz-page-nav .logo { display: none !important; }
+
+/* Services de Mozilla que Kumo n'a pas. */
+:is(#relayIntegration, [data-l10n-id*="relay" i], setting-control:has([data-l10n-id*="relay" i]), setting-control:has([data-l10n-id*="vpn" i]), setting-group[groupid*="vpn" i], setting-group[groupid*="relay" i]) { display: none !important; }
+search-addons, .main-search search-addons { display: none !important; }

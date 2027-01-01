@@ -1,0 +1,9 @@
+"""Changer d'onglet : réaction, images perdues, et où part le temps. essai-onglets.py App port"""
+import sys,json; sys.path.insert(0,sys.path[0]); from pilote import Kumo
+W="const att=ms=>new Promise(r=>setTimeout(r,ms));"
+with Kumo(int(sys.argv[2]),app=sys.argv[1],prefs=json.loads(sys.argv[3]) if len(sys.argv)>3 else {}) as k:
+    r=k.js(W+"""window.resizeTo(1500,950);window.focus();const U=['https://www.youtube.com/','https://fr.wikipedia.org/wiki/Chat','https://miaou.garden/','https://www.debian.org/','https://github.com/TaoEffects/kumo','https://ja.wikipedia.org/wiki/月'];for(const u of U)gBrowser.addTrustedTab(u);await att(1000);for(const t of gBrowser.tabs){gBrowser.selectedTab=t;await att(1500)}await att(2500);
+    const R=[];for(let n=0;n<3;n++)for(let i=1;i<gBrowser.tabs.length;i++){const t=gBrowser.tabs[i],b=t.linkedBrowser,im=[];let go=1;const f=x=>{im.push(x);if(go)requestAnimationFrame(f)};requestAnimationFrame(f);await att(60);const p=new Promise(r=>{const g=e=>{gBrowser.removeEventListener('TabSwitchDone',g);r(performance.now())};gBrowser.addEventListener('TabSwitchDone',g)});const t0=performance.now();gBrowser.selectedTab=t;const sync=performance.now()-t0;const fin=await Promise.race([p,att(3000).then(()=>NaN)]);await att(700);go=0;const e=im.slice(1).map((v,i)=>v-im[i]);R.push([t.label.slice(0,10),Math.round(sync*10)/10,Math.round(fin-t0),Math.round(Math.max(...e)),e.filter(v=>v>12).length])}return R""")
+    print("onglet, bloqué ms, prêt ms, pire image ms, images > 12 ms"); print(r) if isinstance(r,str) else [print("  ",x) for x in r]
+    if not isinstance(r,str):
+        x=[q for q in r if not q[0].startswith("miaou")]; t=sorted(q[3] for q in x); print("BILAN bloqué",round(sum(q[1] for q in x)/len(x),1),"prêt",round(sum(q[2] or 0 for q in x)/len(x)),"pire médiane",t[len(t)//2],"pire max",t[-1],"images lentes",sum(q[4] for q in x))

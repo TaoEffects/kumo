@@ -26,6 +26,8 @@ cat > $A/Contents/MacOS/kumo <<'L'
 P="$HOME/Library/Application Support/Kumo"
 mkdir -p "$P"
 export MOZ_CRASHREPORTER_DISABLE=1
+# En plein écran, la barre de macOS se cache (pour Kumo seulement, le réglage général ne change pas).
+/usr/bin/defaults write local.kumo.ipad AppleMenuBarVisibleInFullscreen -bool false 2>/dev/null &
 exec "$(dirname "$0")/firefox" --profile "$P" "$@"
 L
 chmod +x $A/Contents/MacOS/kumo
@@ -35,5 +37,7 @@ cp coquille/icone/kumo.icns $R/kumo.icns
 plutil -replace CFBundleIconFile -string kumo.icns $P; plutil -remove CFBundleIconName $P 2>/dev/null || true
 plutil -replace CFBundleExecutable -string kumo $P; plutil -replace CFBundleIdentifier -string local.kumo.ipad $P; plutil -replace CFBundleName -string Kumo $P
 scripts/alleger.sh $A
+python3 scripts/nommer.py $A
+ipad/images.sh $A   # la vidéo, que le noyau d'iPadOS empêchait d'afficher
 codesign --force --deep --sign - $A 2>&1 | tail -1
 echo "Kumo pour iPad assemblé"

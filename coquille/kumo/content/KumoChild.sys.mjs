@@ -6,22 +6,17 @@ const VERRE = `div { position: fixed; inset: 8px 8px auto; height: 58px; border-
   .sombre { backdrop-filter: blur(22px) saturate(1.6) brightness(.5); }`;
 
 export class KumoChild extends JSWindowActorChild {
-  handleEvent({ type, target }) {
-    // Une vraie vidéo (ou un son) se lance : la barre peut proposer de l'attraper. Les petites boucles muettes ne comptent pas.
-    if (type == "playing") {
-      if (target.duration > 5 && !(target.muted && target.loop)) this.sendAsyncMessage("video");
-      return;
-    }
+  handleEvent({ type }) {
     if (type == "scroll" || type == "pageshow") return this.bouge();
     if (this.browsingContext.parent || !Services.prefs.getBoolPref("kumo.transparence", false)) return;
     type == "DOMDocElementInserted" ? this.marge(true) : this.verre(true);
   }
-  // Prévient au plus deux fois par seconde, et seulement pour la page principale.
+  // Prévient une fois le défilement fini, jamais pendant : photographier la page en plein geste le fait sauter.
   bouge() {
-    if (this.browsingContext.parent || this.prevu || !Services.prefs.getBoolPref("kumo.lueur", false)) return;
-    this.prevu = true;
-    this.contentWindow.setTimeout(() => {
-      this.prevu = false;
+    if (this.browsingContext.parent || Services.prefs.getBoolPref("kumo.leger", false) || !Services.prefs.getBoolPref("kumo.lueur", false)) return;
+    const w = this.contentWindow;
+    w.clearTimeout(this.prevu);
+    this.prevu = w.setTimeout(() => {
       try { this.sendAsyncMessage("bouge", this.ou()); } catch {} // page déjà quittée
     }, 450);
   }

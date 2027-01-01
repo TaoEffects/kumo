@@ -26,3 +26,6 @@ body > p { position: fixed; bottom: 1.25rem; margin: 0; font: 400 1rem "Hiragino
 
 /* Vrais logos des sites : pleine tuile s'ils sont fournis, posés au milieu sinon. */
 nav > a > b { overflow: clip; & > img { width: 2rem; height: 2rem; object-fit: contain; border-radius: .4rem; } &.plein { background: none; box-shadow: 0 3px 8px -3px rgb(0 0 0 / .4); &::before, &::after { display: none; } & > img { width: 100%; height: 100%; border-radius: inherit; } } }
+
+/* iPad : le clavier couvre le bas de l'écran. Dès qu'on écrit, la recherche monte tout en haut. */
+@media -moz-pref("kumo.leger") { body:has(input:focus) { place-items: start center; & main { padding-top: 1.2rem; } & :is(.chat, h1, body > p) { display: none; } } }

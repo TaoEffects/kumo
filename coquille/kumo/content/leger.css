@@ -29,7 +29,7 @@
 
   /* Page : quatre coins peints par-dessus. Un vrai découpage arrondi serait refait à chaque image, surtout en vidéo. */
   #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; }
-  :root:not([inDOMFullscreen], [k-transparence]) #tabbrowser-tabbox::after { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 0 12px var(--l-cadre); pointer-events: none; z-index: 4; }
+  :root:not([inDOMFullscreen], [inFullscreen], [k-transparence]) #tabbrowser-tabbox::after { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 0 12px var(--l-cadre); pointer-events: none; z-index: 4; }
   #k-voile { transition: none; }
 
   /* Recherche et menus. */

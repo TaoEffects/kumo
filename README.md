@@ -10,8 +10,9 @@ un petit navigateur tout doux, basé sur Firefox : une seule barre et un chat su
 - **thèmes stylés:** (nuit, ambre, sauge, violette), en clair et en sombre, et six chats.
 - **uBlock Origin** et **10ten** préinstallés, pour comprendre un mot japonais en passant dessus.
 - **onglets intelligents:** même site côte à côte, en paquet quand ça se serre (ils reviennent toujours à l'ouverture)
+- **emménager:** reprend tes connexions, ton historique, tes favoris et tes mots de passe de Chrome, Brave, Edge ou Vivaldi, rien ne sort de ton Mac
 - Français, 日本語, English.
--  **allégé:** sans ia, sans compte, sans pages sponsorisées, mesures d'usage coupées.
+-  **allégé:** sans ia, sans compte, sans pages sponsorisées, sans télémétrie (Kumo contacte encore Mozilla et Google pour les listes de sites dangereux et des vérifications de version, et les auteurs d'uBlock et de 10ten pour leurs listes)
 
 ![Une page dans Kumo](docs/2-page.jpg)
 ![Les petits réglages](docs/3-reglages.jpg)
@@ -32,11 +33,11 @@ essayé sur un Mac à puce Apple, le script prévoit aussi les Mac Intel (Ventur
 
 ## installer sur un iPad sous macOS
 
-pour un iPad qui tourne déjà sous macOS 12 via [Refract](https://github.com/TaoEffects/refract) (pas sous iPadOS) : prends `Kumo-iPad` dans les [Releases](https://github.com/TaoEffects/kumo/releases/latest) et glisse l'app dans Applications.
+pour un iPad qui tourne déjà sous macOS 12 via [Refract](https://github.com/TaoEffects/refract) (pas sous iPadOS) : prends `Kumo-iPad` dans les [Releases](https://github.com/TaoEffects/kumo/releases/tag/v0.1.0) et glisse l'app dans Applications.
 
 - compilé pour les puces A8 et A8X : 0 instruction émulée sur 7 899 relevés pendant l'usage, sur un iPad mini 4
 - même dessin, moins d'effets, et de gros boutons pour le doigt
-- les vidéos restent noires si macOS a démarré sans l'option `iosurface_debug=0x14`
+- les vidéos restent noires si macOS a démarré sans l'option `iosurface_debug=0x14` (corrigé pour la prochaine version iPad)
 - pas de bouton MP4/MP3 : ses outils sont trop lourds pour l'iPad donc j'ai zappé pour l'instant
 
 ![Kumo sur iPad](docs/4-ipad.jpg)

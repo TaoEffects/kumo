@@ -102,16 +102,76 @@ export const Kumo = {
     };
     Services.prefs.addObserver("kumo.theme", () => this.defilement());
     // Le nom Kumo à la place de Firefox dans tous les textes.
-    L10nRegistry.getInstance().registerSources([new L10nFileSource("kumo", "app", ["fr", "en-US", "ja-JP-mac"], "resource://kumo/l10n/{locale}/")]);
+    this.nommer();
     Services.obs.addObserver(this, "chrome-document-global-created");
     Services.obs.addObserver(this, "browser-delayed-startup-finished");
     ChromeUtils.registerWindowActor("Kumo", {
-      child: { esModuleURI: "resource://kumo/KumoChild.sys.mjs", events: { DOMDocElementInserted: {}, DOMContentLoaded: {}, pageshow: {}, playing: { capture: true, mozSystemGroup: true }, scroll: { capture: true, mozSystemGroup: true, passive: true } } },
+      child: { esModuleURI: "resource://kumo/KumoChild.sys.mjs", events: { DOMDocElementInserted: {}, DOMContentLoaded: {}, pageshow: {}, scroll: { capture: true, mozSystemGroup: true, passive: true } } },
       parent: { esModuleURI: "resource://kumo/KumoParent.sys.mjs" },
+      matches: ["http://*/*", "https://*/*"],
+      messageManagerGroups: ["browsers"],
+      safeForUntrustedWebProcess: true, // demandé par les Firefox récents, sinon ignoré sans rien dire
+    });
+    ChromeUtils.registerWindowActor("KumoVideo", {
+      child: { esModuleURI: "resource://kumo/KumoVideoChild.sys.mjs", events: { pageshow: {}, playing: { capture: true, mozSystemGroup: true }, animationstart: { capture: true, mozSystemGroup: true, passive: true } } },
+      parent: { esModuleURI: "resource://kumo/KumoVideoParent.sys.mjs" },
       matches: ["http://*/*", "https://*/*"],
       allFrames: true,
       messageManagerGroups: ["browsers"],
+      safeForUntrustedWebProcess: true, // demandé par les Firefox récents, sinon ignoré sans rien dire
     });
+    // Le lecteur de vidéos protégées ne vient que si on l'a demandé.
+    Services.prefs.addObserver("media.eme.enabled", () => Services.prefs.setBoolPref("media.gmp-widevinecdm.enabled", Services.prefs.getBoolPref("media.eme.enabled")));
+    this.sitesLegers();
+    Services.prefs.addObserver("kumo.leger", () => this.sitesLegers());
+  },
+  // Pages d'erreur et accueil privé : elles vivent dans le processus des sites, on leur donne donc les couleurs déjà calculées.
+  pagesDuWeb(fenetre) {
+    const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService), c = fenetre.getComputedStyle(fenetre.document.documentElement);
+    const v = n => c.getPropertyValue("--k-" + n).trim(), sombre = fenetre.matchMedia("(prefers-color-scheme: dark)").matches;
+    const chat = `url("chrome://kumo/content/chats/${this.chat()}-${sombre ? "dark" : "light"}.png")`;
+    const css = `@-moz-document url-prefix("about:neterror"), url-prefix("about:certerror"), url-prefix("about:httpsonlyerror"), url-prefix("about:blocked"), url-prefix("about:tabcrashed"), url-prefix("about:restartrequired"), url-prefix("about:privatebrowsing") {
+      :root, body, html.private { background: linear-gradient(to bottom, color-mix(in srgb, rgb(${v("teinte")}) 20%, ${v("fond")}), ${v("fond")} 60%) fixed !important; color: ${v("encre")} !important; font-family: system-ui, "Hiragino Sans", sans-serif !important;
+        --color-accent-primary: ${v("accent")} !important; --link-color: ${v("accent")} !important; --in-content-page-background: transparent !important; --in-content-page-color: ${v("encre")} !important; --text-color: ${v("encre")} !important; --button-border-radius: 20px !important; }
+      body { background: none !important; }
+      h1, h2, h3, .title-text { font-family: "Newsreader", "Hiragino Mincho ProN", Georgia, serif !important; font-weight: 450 !important; color: ${v("encre")} !important; }
+      a { color: ${v("accent")} !important; }
+      button, .primary { border-radius: 20px !important; }
+      button.primary, moz-button[type="primary"]::part(button) { background: ${v("accent")} !important; color: ${v("fond")} !important; }
+      img[src*="illustration"], img[src*="neterror"], .illustration, #errorIllustration, .wordmark, .info-icon { display: none !important; }
+      .container, .title, #errorPageContainer, .felt-privacy-container { background-image: none !important; }
+      .logo { width: 190px !important; height: 190px !important; background: ${chat} center / contain no-repeat !important; }
+      .logo-and-wordmark { justify-content: center !important; margin-bottom: 26px !important; }
+      .search-handoff-button, .fake-textbox { border: 0 !important; border-radius: 28px !important; background-color: color-mix(in srgb, ${v("masse")} 62%, ${v("fond")}) !important; color: ${v("encre")} !important; box-shadow: none !important; }
+      .info, .promo { background: color-mix(in srgb, ${v("masse")} 45%, ${v("fond")}) !important; color: ${v("encre")} !important; border-radius: 26px !important; outline: 0 !important; border: 0 !important; }
+      .info-border, .info > * { background: none !important; border: 0 !important; } .promo { display: none !important; }
+    }
+    @-moz-document url-prefix("about:neterror"), url-prefix("about:certerror"), url-prefix("about:httpsonlyerror"), url-prefix("about:blocked"), url-prefix("about:tabcrashed") {
+      body::before { content: "" !important; display: block !important; width: 170px; height: 170px; margin: 0 auto 14px !important; background: ${chat} center / contain no-repeat; }
+      body { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; box-sizing: border-box !important; text-align: center !important; }
+      .container, #errorPageContainer, main { margin-block: 0 !important; padding-block: 0 !important; min-height: 0 !important; height: auto !important; }
+      body > * { max-width: 620px !important; margin-inline: auto !important; padding-inline: 20px !important; }
+    }`;
+    const uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(css));
+    if (this.feuilleWeb?.spec == uri.spec) return;
+    if (this.feuilleWeb) sss.unregisterSheet(this.feuilleWeb, sss.USER_SHEET);
+    sss.loadAndRegisterSheet(uri, sss.USER_SHEET);
+    this.feuilleWeb = uri;
+  },
+  // Firefox range ses textes par paquet : le sien, et un par langue installée en extension. On glisse le nom Kumo en tête de chacun.
+  nommer() {
+    const r = L10nRegistry.getInstance(), { Langpack } = ChromeUtils.importESModule("resource://gre/modules/Extension.sys.mjs");
+    for (const paquet of ["app", ...(this.nomme ? Langpack.activeLangpackIds ?? [] : [])]) {
+      const nom = paquet == "app" ? "kumo" : "kumo-" + paquet;
+      if (r.hasSource(nom)) r.removeSources([nom]);
+      r.registerSources([new L10nFileSource(nom, paquet, ["fr", "en-US", "ja-JP-mac"], "resource://kumo/l10n/{locale}/")]);
+    }
+  },
+  // Sur iPad, le flou des sites coûte plus que tout le reste de la page.
+  sitesLegers() {
+    const sss = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService), uri = Services.io.newURI("data:text/css," + encodeURIComponent('@-moz-document url-prefix("http") { *, ::before, ::after { backdrop-filter: none !important; } }'));
+    const oui = Services.prefs.getBoolPref("kumo.leger", false), la = sss.sheetRegistered(uri, sss.USER_SHEET);
+    if (oui && !la) sss.loadAndRegisterSheet(uri, sss.USER_SHEET); else if (!oui && la) sss.unregisterSheet(uri, sss.USER_SHEET);
   },
   // Clair, sombre ou comme le Mac : pour la barre et pour les sites.
   mode() {
@@ -124,6 +184,13 @@ export const Kumo = {
       const { AboutNewTab } = ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs");
       if (AboutNewTab.newTabURL != ACCUEIL) AboutNewTab.newTabURL = ACCUEIL;
       this.allumerDixten(sujet).catch(Cu.reportError);
+      if (!this.nomme) { this.nomme = true; this.nommer(); if (L10nRegistry.getInstance().getSourceNames().some(n => n.startsWith("kumo-"))) Services.obs.notifyObservers(null, "intl:app-locales-changed"); }
+      if (!this.webPret) {
+        this.webPret = true;
+        const refaire = () => { const w = Services.wm.getMostRecentWindow("navigator:browser"); if (w) w.setTimeout(() => this.pagesDuWeb(w), 250); };
+        for (const n of ["kumo.theme", "kumo.chat", "kumo.mode", "kumo.sombre"]) Services.prefs.addObserver(n, refaire);
+        sujet.requestIdleCallback(refaire, { timeout: 4000 });
+      }
       if (!this.docke) { this.docke = true; try { this.dock(); } catch (e) { Cu.reportError(e); } }
       return;
     }

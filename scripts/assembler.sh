@@ -19,6 +19,7 @@ P
 rm $R/perso.tmp; }
 # Les outils MP3/MP4 (Mac seulement : trop lourds pour les iPad, où le bouton ne paraît pas).
 [ ! -d $T/outils ] || rsync -a --delete $T/outils/ $R/outils/
+[ "$1" != vite ] || python3 scripts/nommer.py $A
 [ "$1" = vite ] && { echo "coquille à jour"; exit 0; }
 mkdir -p $R/defaults/pref $R/distribution/extensions
 cp coquille/defaults/pref/*.js $R/defaults/pref/
@@ -46,6 +47,7 @@ plutil -replace CFBundleIdentifier -string local.kumo.browser $P
 plutil -replace CFBundleName -string Kumo $P
 plutil -replace CFBundleDisplayName -string Kumo $P 2>/dev/null || true
 scripts/alleger.sh $A $(uname -m)
+python3 scripts/nommer.py $A
 codesign --force --deep --sign - $A 2>&1 | tail -1
 codesign --verify --deep $A
 LS=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister

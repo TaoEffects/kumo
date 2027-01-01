@@ -16,6 +16,7 @@
     recharger: "M18.500 12a6.500 6.500 0 1 1-2.200-4.900M16.700 3.800v3.500h-3.500", stop: "M8 8l8 8M16 8l-8 8",
     partager: "M12 14.500V4.500M8.500 7.500 12 4l3.500 3.500M6 12.500v4.500a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-4.500",
     attraper: "M12 4.500v9M8.500 10.500l3.500 3.500 3.500-3.500M5.500 14.500v2a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-2", mp4: "M6.500 6.500h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM10.500 9.500v5l4-2.500z", mp3: "M9.500 17V6.500l8-1.500v10.500M9.500 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM17.500 15.500a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+    motsdepasse: "M14.500 5a4.500 4.500 0 1 0-3.900 6.700L5 17.300V19.500h2.800v-2h2v-2h2l1.500-1.500M16 8h.01",
     dossier: "M4.500 8a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z",
     points: "M6.500 12h.01M12 12h.01M17.500 12h.01",
     lien: "M10.500 13.500a3.500 3.500 0 0 0 5 0l3-3a3.500 3.500 0 0 0-5-5l-.8.8M13.500 10.500a3.500 3.500 0 0 0-5 0l-3 3a3.500 3.500 0 0 0 5 5l.8-.8",
@@ -358,7 +359,7 @@
     if (!prise && !appui) return;
     if (!(e.buttons & 1)) { appui = null; return lacher(); }
     if (!prise) {
-      if (Math.abs(e.clientX - appui.x) < 5) return;
+      if (Math.abs(e.clientX - appui.x) < (leger() ? 18 : 5)) return; // un doigt tremble toujours un peu
       const { o } = appui;
       appui = null;
       if (o.isConnected && !o.closing && !serre && etat == "ferme") saisir(o, e);
@@ -393,9 +394,9 @@
   function placerRecherche() {
     const r = document.documentElement.style, x = bande.ecran + lx.but, l = ll.but;
     const texte = regle.measureText(gURLBar.inputField.value).width;
-    // Avant d'écrire : juste la place de l'adresse. En écrivant : une taille fixe, qui ne bouge que si le texte n'y tient plus.
+    // Pile la taille du texte, avec de quoi cliquer derrière. La liste de résultats, elle, a besoin d'un peu de largeur.
     if (leger()) boite.l = Math.min(Math.max(l + 20, 600), innerWidth - 32); // une seule taille : rien à recalculer en écrivant
-    else boite.l = Math.min(Math.max(l + 20, 260, texte + 96, tape || gURLBar.view.isOpen ? 420 : 0), 600, innerWidth - 32);
+    else boite.l = Math.min(Math.max(150, texte + 62, gURLBar.view.isOpen ? 280 : 0), 640, innerWidth - 32);
     boite.g = Math.max(16, Math.min(x, innerWidth - boite.l - 16));
     r.setProperty("--k-x", x - MARGE + "px");
     r.setProperty("--k-l", l + "px");
@@ -493,12 +494,19 @@
   function actualiser(onglet = gBrowser.selectedTab) {
     let d = onglet.querySelector(".k-domaine");
     if (!d) { d = el("span", { class: "k-domaine" }); onglet.querySelector(".tab-label-container")?.append(d); }
+    const attente = onglet.querySelector(".tab-throbber");
+    if (attente && !attente.firstElementChild) attente.append(el("i", { class: "k-nuage" }, el("b"), el("b"), el("b")));
     const { texte, danger } = domaine(onglet);
     const neuf = d.textContent != texte;
     if (neuf) d.textContent = texte;
     d.toggleAttribute("danger", !!danger);
     onglet.toggleAttribute("k-nu", !texte);
     if (neuf || !onglet.style.getPropertyValue("--k-d")) onglet.style.setProperty("--k-d", Math.ceil(d.getBoundingClientRect().width) + "px");
+    if (onglet.linkedBrowser.currentURI?.spec == "about:privatebrowsing" && onglet.label != mot("prive")) {
+      onglet.setAttribute("label", mot("prive"));
+      onglet.querySelector(".tab-label").textContent = mot("prive");
+      onglet.querySelector(".tab-icon-image")?.setAttribute("src", `chrome://kumo/content/chats/${Kumo.chat()}.svg`);
+    }
     if (!onglet.selected) return;
     transparence();
     id("k-retour").setAttribute("aria-disabled", !gBrowser.canGoBack);
@@ -694,6 +702,8 @@
     return el("div", { class: "k-choix k-zoom", role: "group", "aria-label": mot("zoom") }, b("moins", () => FullZoom.reduce()), valeur, b("davantage", () => FullZoom.enlarge()));
   }
   function ouvrirReglages() { switchToTabHavingURI(Services.io.newURI("chrome://kumo/content/reglages.html"), true, { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); }
+  function ouvrirPage(page) { switchToTabHavingURI(Services.io.newURI("chrome://kumo/content/" + page), true, { ignoreFragment: "whenComparingAndReplace", triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() }); }
+  function ouvrirBiblio(vue) { vue == "telechargements" ? ouvrirAttraper() : ouvrirPage("biblio.html#" + vue); }
   function copierLien() {
     Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(gBrowser.currentURI.displaySpec);
     const d = gBrowser.selectedTab.querySelector(".k-domaine");
@@ -717,9 +727,10 @@
       ligneZoom(),
       trait(),
       ligne(p, "lien", copierLien),
-      ligne(p, "historique", () => PlacesCommandHook.showPlacesOrganizer("History")),
-      ligne(p, "favoris", () => PlacesCommandHook.showPlacesOrganizer("BookmarksMenu")),
-      ligne(p, "telechargements", () => DownloadsPanel.showDownloadsHistory()),
+      ligne(p, "historique", () => ouvrirBiblio("historique")),
+      ligne(p, "favoris", () => ouvrirBiblio("favoris")),
+      ligne(p, "motsdepasse", () => ouvrirBiblio("motsdepasse")),
+      ligne(p, "telechargements", () => setTimeout(ouvrirAttraper, 180)),
       trait(),
       ...(/^https?$/.test(gBrowser.currentURI.scheme) ? [ligne(p, "traduire", () => id("translations-button").click())] : []),
       ligne(p, "ublock", ouvrirUblock),
@@ -793,7 +804,15 @@
 
   // Fermer la dernière fenêtre quitte Kumo pour de vrai. En quittant ainsi, les onglets sont gardés.
   const derniere = () => [...Services.wm.getEnumerator("navigator:browser")].filter(w => !w.closed).length < 2;
-  const quitter = () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+  // Fermé en plein écran, macOS garde parfois un bureau fantôme : on en sort d'abord, sans oublier le choix.
+  let sortie = false;
+  const fermer = () => Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+  const quitter = () => {
+    if (!window.fullScreen || sortie) return fermer();
+    sortie = true;
+    window.fullScreen = false;
+    setTimeout(fermer, 1300);
+  };
   addEventListener("close", e => { if (e.target == window || e.target == document) if (derniere()) { e.preventDefault(); e.stopImmediatePropagation(); quitter(); } }, true);
   const fermerFenetre = BrowserCommands.tryToCloseWindow;
   BrowserCommands.tryToCloseWindow = (...a) => derniere() ? quitter() : fermerFenetre.apply(BrowserCommands, a);
@@ -826,7 +845,7 @@
     onglets._lockTabSizing = () => {}; // sinon Firefox fige la largeur des onglets quand on en ferme un
     let prevu = false;
     const bientot = () => { if (!prevu) { prevu = true; queueMicrotask(() => { prevu = false; ranger(); }); } };
-    onglets.addEventListener("TabSelect", () => { actualiser(); ranger(); if (leger()) lentille.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 130, easing: "ease-out" }); lueurBientot(); });
+    onglets.addEventListener("TabSelect", () => { actualiser(); bientot(); /* une seule mise en place, même si dix choses changent à la fois */ if (leger()) lentille.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 130, easing: "ease-out" }); lueurBientot(); });
     onglets.addEventListener("TabOpen", e => {
       actualiser(e.target);
       // Firefox pose « fadein » une image plus tard : c'est là que l'onglet prend sa place.
@@ -875,8 +894,8 @@
       const o = e.target.closest?.(".tabbrowser-tab");
       depart = performance.now() - ferme > 50 && e.button == 0 && o?.selected && !e.target.closest(".tab-close-button, .k-bouton, .tab-audio-button") && !e.metaKey && !e.shiftKey ? { o, x: e.screenX, y: e.screenY } : null;
     }, true);
-    onglets.addEventListener("click", e => {
-      if (depart && e.target.closest?.(".tabbrowser-tab") == depart.o && Math.hypot(e.screenX - depart.x, e.screenY - depart.y) < 5) chercher();
+    onglets.addEventListener("mouseup", e => {
+      if (depart && e.target.closest?.(".tabbrowser-tab") == depart.o && Math.hypot(e.screenX - depart.x, e.screenY - depart.y) < (leger() ? 18 : 5)) chercher();
       depart = null;
     });
     new MutationObserver(() => setTimeout(accorder, 0)).observe(champ, { attributes: true, attributeFilter: ["focused", "open"] });
@@ -918,11 +937,22 @@
     mots();
     ranger(true);
     accorder();
-    window.kumo = { trier, ouvrirUblock, chercher, ouvrirMenu, ouvrirPartage, lueur, ranger, video, ouvrirAttraper };
+    // Plein écran retenu d'une fois sur l'autre. Une vidéo en grand ne compte pas.
+    const PLEIN = "kumo.plein";
+    if (Services.prefs.getBoolPref(PLEIN, false) && window.toolbar.visible && !window.fullScreen) setTimeout(() => { window.fullScreen = true; }, 150);
+    let plein = 0;
+    addEventListener("fullscreen", () => { clearTimeout(plein); plein = setTimeout(() => { if (!sortie && !document.fullscreenElement && !document.documentElement.hasAttribute("inDOMFullscreen") && leger()) Services.prefs.setBoolPref(PLEIN, window.fullScreen); }, 1500); });
+    window.kumo = { trier, ouvrirUblock, chercher, ouvrirMenu, ouvrirPartage, lueur, ranger, video, ouvrirAttraper, ouvrirBiblio, organiser: () => organiser(), ouvrirPage };
   }
   // Les réglages de Kumo d'abord ; ceux de Firefox restent accessibles depuis cette page.
   const reglages = window.openPreferences;
-  window.openPreferences = (page, ...suite) => !page || page == "paneGeneral" ? ouvrirReglages() : reglages.call(window, page, ...suite);
+  window.openPreferences = (page, ...suite) => !page || page == "paneGeneral" ? ouvrirReglages() : /password|logins/i.test(page) ? ouvrirBiblio("motsdepasse") : reglages.call(window, page, ...suite);
+  // Les fenêtres de Firefox laissent la place aux pages de Kumo, d'où qu'on les demande (menus du Mac, raccourcis clavier).
+  const ranger_ = PlacesCommandHook.showPlacesOrganizer;
+  PlacesCommandHook.showPlacesOrganizer = quoi => ouvrirBiblio(/history/i.test(quoi) ? "historique" : /download/i.test(quoi) ? "telechargements" : "favoris");
+  const organiser = () => ranger_.call(PlacesCommandHook, "BookmarksMenu");
+  window.openAboutDialog = () => ouvrirPage("apropos.html");
+  LoginHelper.openPasswordManager = () => ouvrirBiblio("motsdepasse");
   if (gBrowserInit.delayedStartupFinished) brancher();
   else {
     const attente = s => { if (s == window) { Services.obs.removeObserver(attente, "browser-delayed-startup-finished"); brancher(); } };

@@ -68,6 +68,9 @@ document.querySelector("form").addEventListener("submit", e => {
 champ.addEventListener("keydown", e => {
   if (e.key == "Escape" && !e.isComposing) { champ.value = ""; champ.dispatchEvent(new Event("input")); }
 });
-// Dès que l'onglet reçoit le clavier, on écrit ici.
-addEventListener("focus", () => { if (!document.activeElement || document.activeElement == document.body) champ.focus(); });
-champ.focus();
+// Dès que l'onglet reçoit le clavier, on écrit ici. Sur iPad, seulement quand on touche la recherche : sinon le clavier s'ouvre tout seul.
+if (Services.prefs.getBoolPref("kumo.leger", false)) champ.blur();
+else {
+  addEventListener("focus", () => { if (!document.activeElement || document.activeElement == document.body) champ.focus(); });
+  champ.focus();
+}

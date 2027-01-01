@@ -59,7 +59,7 @@ function dessiner() {
       lien("ublock", "ublockPhrase", () => fenetre.kumo.ouvrirUblock()),
       bascule("transparence", "transparencePhrase", P.getBoolPref("kumo.transparence", false), v => P.setBoolPref("kumo.transparence", v)),
       bascule("legere", "legerePhrase", P.getBoolPref("kumo.leger", false), v => P.setBoolPref("kumo.leger", v))),
-    bloc("coffre", "", true, el("div", { class: "liens" }, ...[["recherche", page("paneSearch")], ["vieprivee", page("panePrivacy")], ["motsdepasse", page("panePasswordsAutofill")], ["fichiers", page("paneDownloads")], ["langues", page("paneLanguages")],
+    bloc("coffre", "", true, el("div", { class: "liens" }, ...[...(P.getBoolPref("kumo.leger", false) ? [] : [["emmenager", () => fenetre.kumo.ouvrirPage("emmenager.html")]]), ["recherche", page("paneSearch")], ["vieprivee", page("panePrivacy")], ["motsdepasse", page("panePasswordsAutofill")], ["fichiers", page("paneDownloads")], 
       ["extensions", () => fenetre.BrowserAddonUI.openAddonsMgr("addons://list/extension")]].map(([nom, action]) => el("button", { onclick: action }, mot(nom))))));
 }
 dessiner();
