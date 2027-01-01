@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>traces de pattes</title>
+<style>
+@font-face { font-family: N; src: url("Newsreader.ttf"); font-weight: 200 800; }
+html { background: linear-gradient(to bottom, color-mix(in oklab, rgb(var(--teinte)) 16%, var(--fond)), var(--fond) 60%) fixed; } body { margin: 0; color: var(--encre); font: 400 16px -apple-system, "Hiragino Sans"; -webkit-user-select: none; cursor: default; }
+main { width: min(46rem, calc(100vw - 3rem)); margin: 0 auto; padding: 1.4rem 0 3rem; } header { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; } header img { width: 3.4rem; height: 3.4rem; object-fit: contain; } h1 { font: 450 2.1rem/1.1 N, serif; margin: 0; flex: 1; } h2 { font: 450 1.2rem N, serif; color: var(--encre2); margin: 1.1rem .9rem .45rem; }
+button { appearance: none; border: 0; background: none; font: inherit; color: inherit; } .choix { display: flex; gap: .2rem; padding: .25rem; border-radius: 1.6rem; background: color-mix(in srgb, var(--encre) 7%, transparent); } .choix button { height: 2.8rem; padding: 0 1.1rem; border-radius: 1.4rem; color: var(--encre2); } .choix [aria-pressed=true] { background: var(--lentille); color: var(--encre); }
+.verre { background: color-mix(in srgb, var(--masse) 66%, var(--fond)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lentille) 50%, var(--masse)); } .outils { display: flex; gap: .6rem; } .outils input { flex: 1; min-width: 0; height: 3.1rem; box-sizing: border-box; border: 0; border-radius: 1.55rem; padding: 0 1.3rem; font: inherit; color: inherit; outline: 0; } .outils input::placeholder { color: var(--encre2); } .outils button { height: 3.1rem; padding: 0 1.3rem; border-radius: 1.55rem; }
+.carte { border-radius: 1.7rem; padding: .5rem; margin-top: 1rem; } h2 + .carte { margin-top: 0; } .rang { min-height: 3.4rem; display: flex; align-items: center; gap: .9rem; padding: .3rem .4rem .3rem 1rem; border-radius: 1.25rem; content-visibility: auto; contain-intrinsic-height: auto 3.4rem; } .rang:active { background: color-mix(in srgb, var(--encre) 8%, transparent); }
+.rang span { flex: 1; min-width: 0; line-height: 1.3; } .rang span * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 450; } small, time { color: var(--encre2); font-size: .85rem; } .x { width: 2.8rem; height: 2.8rem; border-radius: 50%; color: var(--encre2); font-size: 1.1rem; } .rien { padding: 2.4rem; text-align: center; color: var(--encre2); font: 420 1.15rem N, serif; }
+</style>
+<body><main><header><img alt=""><h1></h1><div class="choix"><button data-v="historique">traces de pattes</button><button data-v="favoris">coups de cœur</button></div></header><div class="outils"><input class="verre" placeholder="rechercher" spellcheck="false"><button class="verre" id="vider">tout effacer</button></div><div id="liste"></div></main>
+<script>
+const $ = s => document.querySelector(s), dire = m => webkit.messageHandlers.kumo.postMessage(m), el = (n, t, c) => { const e = document.createElement(n); if (t) e.textContent = t; if (c) e.className = c; return e; };
+$("header img").src = "chat-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
+const vue = () => location.hash == "#favoris" ? "favoris" : "historique"; let tout = [];
+const jour = new Intl.DateTimeFormat("fr", { weekday: "long", day: "numeric", month: "long" }), heure = new Intl.DateTimeFormat("fr", { timeStyle: "short" }), ici = new Date().setHours(0, 0, 0, 0);
+function dessiner() {
+  const q = $("input").value.trim().toLowerCase(), v = vue(), L = $("#liste"); L.replaceChildren(); let quand, carte;
+  for (const [u, t, d] of tout.filter(x => !q || (x[0] + " " + x[1]).toLowerCase().includes(q)).slice(0, 400)) {
+    const D = new Date(d * 1000), n = Math.round((new Date(D).setHours(0, 0, 0, 0) - ici) / 864e5), nom = v == "favoris" ? "" : n == 0 ? "aujourd'hui" : n == -1 ? "hier" : jour.format(D);
+    if (nom !== quand) { quand = nom; if (nom) L.append(el("h2", nom)); L.append(carte = el("div", "", "carte verre")); }
+    const r = el("div", "", "rang"), s = el("span"), x = el("button", "✕", "x"); let h = u; try { h = new URL(u).hostname.replace(/^www\./, ""); } catch {}
+    s.append(el("b", t || h), el("small", h)); r.append(s); if (v == "historique") r.append(el("time", heure.format(D))); r.append(x); carte.append(r);
+    r.onclick = () => dire({ aller: u }); x.onclick = e => { e.stopPropagation(); dire({ enlever: u, de: v }); tout = tout.filter(y => y[0] != u); r.remove(); };
+  }
+  if (!L.firstChild) L.append(el("div", v == "favoris" ? "aucun coup de cœur pour l'instant." : "aucune trace de patte par ici.", "carte verre rien"));
+}
+async function charger() { const v = vue(); document.title = $("h1").textContent = v == "favoris" ? "coups de cœur" : "traces de pattes"; $("#vider").style.display = v == "favoris" ? "none" : ""; for (const b of document.querySelectorAll("[data-v]")) b.setAttribute("aria-pressed", b.dataset.v == v); tout = await (await fetch("kumo://donnees/" + v + ".json")).json(); dessiner(); }
+for (const b of document.querySelectorAll("[data-v]")) b.onclick = () => { location.hash = b.dataset.v; }; addEventListener("hashchange", charger); $("input").oninput = dessiner;
+let sur = 0; $("#vider").onclick = e => { if (!sur) { sur = 1; e.target.textContent = "vraiment ?"; setTimeout(() => { sur = 0; e.target.textContent = "tout effacer"; }, 3000); return; } dire({ vider: true }); tout = []; dessiner(); };
+charger();
+</script></html>

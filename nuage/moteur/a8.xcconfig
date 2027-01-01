@@ -1,0 +1,17 @@
+// WebKit pour A8X (ARMv8.0), macOS 12, sans SDK interne d'Apple
+ARCHS = arm64
+ONLY_ACTIVE_ARCH = NO
+MACOSX_DEPLOYMENT_TARGET = 12.0
+OTHER_CFLAGS = $(inherited) -mcpu=apple-a8
+OTHER_CPLUSPLUSFLAGS = $(inherited) -mcpu=apple-a8
+OTHER_SWIFT_FLAGS = $(inherited) -target-cpu apple-a8
+GCC_TREAT_WARNINGS_AS_ERRORS = NO
+SWIFT_TREAT_WARNINGS_AS_ERRORS = NO
+GCC_GENERATE_DEBUGGING_SYMBOLS = NO
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+CODE_SIGN_IDENTITY = -
+COMPILER_INDEX_STORE_ENABLE = NO
+// Variantes de codecs DotProd/CRC32 absentes de l'A8X (mêmes exclusions que la version iPhone d'Apple) ; shaders ANGLE compilés sur l'iPad
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) *_neon_dotprod.c hash_arm_crc32.c *.metal
+WARNING_CFLAGS = $(inherited) -Wno-c++11-narrowing -Wno-c++11-narrowing-const-reference -Wno-missing-template-arg-list-after-template-kw -Wno-error -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date -Wno-profile-instr-missing -Wno-backend-plugin
+SUPPORTS_TEXT_BASED_API = NO

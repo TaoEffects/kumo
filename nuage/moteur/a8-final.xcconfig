@@ -1,0 +1,5 @@
+#include "a8.xcconfig"
+// Version finale : profil d'usage (PGO) et optimisation à l'édition de liens (ThinLTO), comme les versions d'Apple
+CLANG_USE_OPTIMIZATION_PROFILE = YES
+CLANG_OPTIMIZATION_PROFILE_FILE = webkit.profdata
+WK_LTO_MODE = thin

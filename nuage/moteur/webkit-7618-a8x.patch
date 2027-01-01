@@ -1,0 +1,2564 @@
+diff --git a/Source/ThirdParty/ANGLE/ANGLE.xcodeproj/project.pbxproj b/Source/ThirdParty/ANGLE/ANGLE.xcodeproj/project.pbxproj
+index 0d0d1781f..c6674ffce 100644
+--- a/Source/ThirdParty/ANGLE/ANGLE.xcodeproj/project.pbxproj
++++ b/Source/ThirdParty/ANGLE/ANGLE.xcodeproj/project.pbxproj
+@@ -3805,7 +3805,6 @@
+ 			inputFileListPaths = (
+ 			);
+ 			inputPaths = (
+-				"$(BUILT_PRODUCTS_DIR)/ANGLEMetalLib.metallib",
+ 				"$(SRCROOT)/src/libANGLE/renderer/metal/shaders/create_mtl_internal_shaders.py",
+ 			);
+ 			name = "Bake Metal Library to NSData";
+@@ -3816,7 +3815,7 @@
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 			shellPath = /bin/sh;
+-			shellScript = "if [ \"${ACTION}\" = \"analyze\" ] || [ \"${ACTION}\" = \"build\" ] || [ \"${ACTION}\" = \"install\" ]; then\n  python3 \"${SRCROOT}/src/libANGLE/renderer/metal/shaders/create_mtl_internal_shaders.py\" \"$SCRIPT_INPUT_FILE_0\" \"$SCRIPT_OUTPUT_FILE_0\"\nfi\n";
++			shellScript = "if [ \"${ACTION}\" = \"analyze\" ] || [ \"${ACTION}\" = \"build\" ] || [ \"${ACTION}\" = \"install\" ]; then\n  touch \"$SCRIPT_OUTPUT_FILE_0\"\nfi\n";
+ 		};
+ /* End PBXShellScriptBuildPhase section */
+ 
+diff --git a/Source/ThirdParty/ANGLE/Configurations/ANGLE-dynamic.xcconfig b/Source/ThirdParty/ANGLE/Configurations/ANGLE-dynamic.xcconfig
+index 24c16d897..7650f61fd 100644
+--- a/Source/ThirdParty/ANGLE/Configurations/ANGLE-dynamic.xcconfig
++++ b/Source/ThirdParty/ANGLE/Configurations/ANGLE-dynamic.xcconfig
+@@ -29,7 +29,7 @@ PUBLIC_HEADERS_FOLDER_PATH[sdk=macosx*] = $(PUBLIC_HEADERS_FOLDER_PATH_$(WK_PLAT
+ PUBLIC_HEADERS_FOLDER_PATH_macosx = $(ANGLE_HEADERS_FOLDER_PATH);
+ PUBLIC_HEADERS_FOLDER_PATH_maccatalyst = $(WK_ALTERNATE_FRAMEWORKS_DIR)/$(ANGLE_HEADERS_FOLDER_PATH);
+ 
+-GCC_PREPROCESSOR_DEFINITIONS = $(DEBUG_DEFINES) LIBGLESV2_IMPLEMENTATION LIBANGLE_IMPLEMENTATION ANGLE_CAPTURE_ENABLED=0 ANGLE_ENABLE_METAL ANGLE_METAL_XCODE_BUILDS_SHADERS ANGLE_ENABLE_METAL_OWNERSHIP_IDENTITY $(GCC_PREPROCESSOR_DEFINITIONS_$(WK_PLATFORM_NAME));
++GCC_PREPROCESSOR_DEFINITIONS = $(DEBUG_DEFINES) LIBGLESV2_IMPLEMENTATION LIBANGLE_IMPLEMENTATION ANGLE_CAPTURE_ENABLED=0 ANGLE_ENABLE_METAL ANGLE_ENABLE_METAL_OWNERSHIP_IDENTITY $(GCC_PREPROCESSOR_DEFINITIONS_$(WK_PLATFORM_NAME));
+ GCC_PREPROCESSOR_DEFINITIONS_macosx = ANGLE_ENABLE_GLSL ANGLE_ENABLE_ESSL ANGLE_ENABLE_OPENGL ANGLE_ENABLE_GL_DESKTOP_BACKEND ANGLE_ENABLE_APPLE_WORKAROUNDS ANGLE_ENABLE_CGL GL_SILENCE_DEPRECATION
+ GCC_PREPROCESSOR_DEFINITIONS_maccatalyst = $(GCC_PREPROCESSOR_DEFINITIONS_macosx)
+ GCC_PREPROCESSOR_DEFINITIONS_maccatalyst[arch=arm*] = $(GCC_PREPROCESSOR_DEFINITIONS_macosx) ANGLE_ENABLE_EAGL GLES_SILENCE_DEPRECATION ANGLE_CPU_ARM64
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/aom_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/aom_dsp_rtcd.h
+index bec7a2f3d..fb6f2af82 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/aom_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/aom_dsp_rtcd.h
+@@ -7389,622 +7389,312 @@ static void setup_rtcd_internal(void) {
+ 
+   aom_convolve8_horiz = aom_convolve8_horiz_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_convolve8_horiz = aom_convolve8_horiz_neon_dotprod;
+-  }
+ #endif
+   aom_convolve8_vert = aom_convolve8_vert_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_convolve8_vert = aom_convolve8_vert_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad128x128_avg = aom_dist_wtd_sad128x128_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad128x128_avg = aom_dist_wtd_sad128x128_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad128x64_avg = aom_dist_wtd_sad128x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad128x64_avg = aom_dist_wtd_sad128x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad16x16_avg = aom_dist_wtd_sad16x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x16_avg = aom_dist_wtd_sad16x16_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad16x32_avg = aom_dist_wtd_sad16x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x32_avg = aom_dist_wtd_sad16x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad16x8_avg = aom_dist_wtd_sad16x8_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x8_avg = aom_dist_wtd_sad16x8_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad32x16_avg = aom_dist_wtd_sad32x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x16_avg = aom_dist_wtd_sad32x16_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad32x32_avg = aom_dist_wtd_sad32x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x32_avg = aom_dist_wtd_sad32x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad32x64_avg = aom_dist_wtd_sad32x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x64_avg = aom_dist_wtd_sad32x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad64x128_avg = aom_dist_wtd_sad64x128_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x128_avg = aom_dist_wtd_sad64x128_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad64x32_avg = aom_dist_wtd_sad64x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x32_avg = aom_dist_wtd_sad64x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_dist_wtd_sad64x64_avg = aom_dist_wtd_sad64x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x64_avg = aom_dist_wtd_sad64x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_get_var_sse_sum_16x16_dual = aom_get_var_sse_sum_16x16_dual_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_get_var_sse_sum_16x16_dual =
+-        aom_get_var_sse_sum_16x16_dual_neon_dotprod;
+-  }
+ #endif
+   aom_get_var_sse_sum_8x8_quad = aom_get_var_sse_sum_8x8_quad_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_get_var_sse_sum_8x8_quad = aom_get_var_sse_sum_8x8_quad_neon_dotprod;
+-  }
+ #endif
+   aom_mse16x16 = aom_mse16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse16x16 = aom_mse16x16_neon_dotprod;
+-  }
+ #endif
+   aom_mse16x8 = aom_mse16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse16x8 = aom_mse16x8_neon_dotprod;
+-  }
+ #endif
+   aom_mse8x16 = aom_mse8x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse8x16 = aom_mse8x16_neon_dotprod;
+-  }
+ #endif
+   aom_mse8x8 = aom_mse8x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse8x8 = aom_mse8x8_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x128 = aom_sad128x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128 = aom_sad128x128_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x128_avg = aom_sad128x128_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128_avg = aom_sad128x128_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x128x3d = aom_sad128x128x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128x3d = aom_sad128x128x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x128x4d = aom_sad128x128x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128x4d = aom_sad128x128x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x64 = aom_sad128x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64 = aom_sad128x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x64_avg = aom_sad128x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64_avg = aom_sad128x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x64x3d = aom_sad128x64x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64x3d = aom_sad128x64x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad128x64x4d = aom_sad128x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64x4d = aom_sad128x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x16 = aom_sad16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16 = aom_sad16x16_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x16_avg = aom_sad16x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16_avg = aom_sad16x16_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x16x3d = aom_sad16x16x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16x3d = aom_sad16x16x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x16x4d = aom_sad16x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16x4d = aom_sad16x16x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x32 = aom_sad16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32 = aom_sad16x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x32_avg = aom_sad16x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32_avg = aom_sad16x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x32x3d = aom_sad16x32x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32x3d = aom_sad16x32x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x32x4d = aom_sad16x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32x4d = aom_sad16x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x8 = aom_sad16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8 = aom_sad16x8_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x8_avg = aom_sad16x8_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8_avg = aom_sad16x8_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x8x3d = aom_sad16x8x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8x3d = aom_sad16x8x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad16x8x4d = aom_sad16x8x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8x4d = aom_sad16x8x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x16 = aom_sad32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16 = aom_sad32x16_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x16_avg = aom_sad32x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16_avg = aom_sad32x16_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x16x3d = aom_sad32x16x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16x3d = aom_sad32x16x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x16x4d = aom_sad32x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16x4d = aom_sad32x16x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x32 = aom_sad32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32 = aom_sad32x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x32_avg = aom_sad32x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32_avg = aom_sad32x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x32x3d = aom_sad32x32x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32x3d = aom_sad32x32x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x32x4d = aom_sad32x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32x4d = aom_sad32x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x64 = aom_sad32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64 = aom_sad32x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x64_avg = aom_sad32x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64_avg = aom_sad32x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x64x3d = aom_sad32x64x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64x3d = aom_sad32x64x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad32x64x4d = aom_sad32x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64x4d = aom_sad32x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x128 = aom_sad64x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128 = aom_sad64x128_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x128_avg = aom_sad64x128_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128_avg = aom_sad64x128_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x128x3d = aom_sad64x128x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128x3d = aom_sad64x128x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x128x4d = aom_sad64x128x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128x4d = aom_sad64x128x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x32 = aom_sad64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32 = aom_sad64x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x32_avg = aom_sad64x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32_avg = aom_sad64x32_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x32x3d = aom_sad64x32x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32x3d = aom_sad64x32x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x32x4d = aom_sad64x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32x4d = aom_sad64x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x64 = aom_sad64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64 = aom_sad64x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x64_avg = aom_sad64x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64_avg = aom_sad64x64_avg_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x64x3d = aom_sad64x64x3d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64x3d = aom_sad64x64x3d_neon_dotprod;
+-  }
+ #endif
+   aom_sad64x64x4d = aom_sad64x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64x4d = aom_sad64x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_128x128 = aom_sad_skip_128x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x128 = aom_sad_skip_128x128_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_128x128x4d = aom_sad_skip_128x128x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x128x4d = aom_sad_skip_128x128x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_128x64 = aom_sad_skip_128x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x64 = aom_sad_skip_128x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_128x64x4d = aom_sad_skip_128x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x64x4d = aom_sad_skip_128x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x16 = aom_sad_skip_16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x16 = aom_sad_skip_16x16_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x16x4d = aom_sad_skip_16x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x16x4d = aom_sad_skip_16x16x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x32 = aom_sad_skip_16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x32 = aom_sad_skip_16x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x32x4d = aom_sad_skip_16x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x32x4d = aom_sad_skip_16x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x8 = aom_sad_skip_16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x8 = aom_sad_skip_16x8_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_16x8x4d = aom_sad_skip_16x8x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x8x4d = aom_sad_skip_16x8x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x16 = aom_sad_skip_32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x16 = aom_sad_skip_32x16_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x16x4d = aom_sad_skip_32x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x16x4d = aom_sad_skip_32x16x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x32 = aom_sad_skip_32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x32 = aom_sad_skip_32x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x32x4d = aom_sad_skip_32x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x32x4d = aom_sad_skip_32x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x64 = aom_sad_skip_32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x64 = aom_sad_skip_32x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_32x64x4d = aom_sad_skip_32x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x64x4d = aom_sad_skip_32x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x128 = aom_sad_skip_64x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x128 = aom_sad_skip_64x128_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x128x4d = aom_sad_skip_64x128x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x128x4d = aom_sad_skip_64x128x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x32 = aom_sad_skip_64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x32 = aom_sad_skip_64x32_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x32x4d = aom_sad_skip_64x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x32x4d = aom_sad_skip_64x32x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x64 = aom_sad_skip_64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x64 = aom_sad_skip_64x64_neon_dotprod;
+-  }
+ #endif
+   aom_sad_skip_64x64x4d = aom_sad_skip_64x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x64x4d = aom_sad_skip_64x64x4d_neon_dotprod;
+-  }
+ #endif
+   aom_sse = aom_sse_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sse = aom_sse_neon_dotprod;
+-  }
+ #endif
+   aom_var_2d_u8 = aom_var_2d_u8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_var_2d_u8 = aom_var_2d_u8_neon_dotprod;
+-  }
+ #endif
+   aom_variance128x128 = aom_variance128x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance128x128 = aom_variance128x128_neon_dotprod;
+-  }
+ #endif
+   aom_variance128x64 = aom_variance128x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance128x64 = aom_variance128x64_neon_dotprod;
+-  }
+ #endif
+   aom_variance16x16 = aom_variance16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x16 = aom_variance16x16_neon_dotprod;
+-  }
+ #endif
+   aom_variance16x32 = aom_variance16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x32 = aom_variance16x32_neon_dotprod;
+-  }
+ #endif
+   aom_variance16x8 = aom_variance16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x8 = aom_variance16x8_neon_dotprod;
+-  }
+ #endif
+   aom_variance32x16 = aom_variance32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x16 = aom_variance32x16_neon_dotprod;
+-  }
+ #endif
+   aom_variance32x32 = aom_variance32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x32 = aom_variance32x32_neon_dotprod;
+-  }
+ #endif
+   aom_variance32x64 = aom_variance32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x64 = aom_variance32x64_neon_dotprod;
+-  }
+ #endif
+   aom_variance4x4 = aom_variance4x4_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance4x4 = aom_variance4x4_neon_dotprod;
+-  }
+ #endif
+   aom_variance4x8 = aom_variance4x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance4x8 = aom_variance4x8_neon_dotprod;
+-  }
+ #endif
+   aom_variance64x128 = aom_variance64x128_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x128 = aom_variance64x128_neon_dotprod;
+-  }
+ #endif
+   aom_variance64x32 = aom_variance64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x32 = aom_variance64x32_neon_dotprod;
+-  }
+ #endif
+   aom_variance64x64 = aom_variance64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x64 = aom_variance64x64_neon_dotprod;
+-  }
+ #endif
+   aom_variance8x16 = aom_variance8x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x16 = aom_variance8x16_neon_dotprod;
+-  }
+ #endif
+   aom_variance8x4 = aom_variance8x4_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x4 = aom_variance8x4_neon_dotprod;
+-  }
+ #endif
+   aom_variance8x8 = aom_variance8x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x8 = aom_variance8x8_neon_dotprod;
+-  }
+ #endif
+ }
+ #endif
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/av1_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/av1_rtcd.h
+index 49c765217..068ec61e8 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/av1_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/linux/arm64-cpu-detect/config/av1_rtcd.h
+@@ -2000,33 +2000,18 @@ static void setup_rtcd_internal(void) {
+ 
+   av1_convolve_2d_sr = av1_convolve_2d_sr_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_convolve_2d_sr = av1_convolve_2d_sr_neon_dotprod;
+-  }
+ #endif
+   av1_convolve_x_sr = av1_convolve_x_sr_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_convolve_x_sr = av1_convolve_x_sr_neon_dotprod;
+-  }
+ #endif
+   av1_dist_wtd_convolve_2d = av1_dist_wtd_convolve_2d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_dist_wtd_convolve_2d = av1_dist_wtd_convolve_2d_neon_dotprod;
+-  }
+ #endif
+   av1_dist_wtd_convolve_x = av1_dist_wtd_convolve_x_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_dist_wtd_convolve_x = av1_dist_wtd_convolve_x_neon_dotprod;
+-  }
+ #endif
+   av1_get_crc32c_value = av1_get_crc32c_value_c;
+ #if HAVE_ARM_CRC32
+-  if (flags & HAS_ARM_CRC32) {
+-    av1_get_crc32c_value = av1_get_crc32c_value_arm_crc32;
+-  }
+ #endif
+   av1_warp_affine = av1_warp_affine_neon;
+ }
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/aom_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/aom_dsp_rtcd.h
+index 3e0958164..dba5121c2 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/aom_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/aom_dsp_rtcd.h
+@@ -7388,424 +7388,114 @@ static void setup_rtcd_internal(void) {
+   (void)flags;
+ 
+   aom_convolve8_horiz = aom_convolve8_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_convolve8_horiz = aom_convolve8_horiz_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     aom_convolve8_horiz = aom_convolve8_horiz_neon_i8mm;
+   }
+   aom_convolve8_vert = aom_convolve8_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_convolve8_vert = aom_convolve8_vert_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     aom_convolve8_vert = aom_convolve8_vert_neon_i8mm;
+   }
+   aom_dist_wtd_sad128x128_avg = aom_dist_wtd_sad128x128_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad128x128_avg = aom_dist_wtd_sad128x128_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad128x64_avg = aom_dist_wtd_sad128x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad128x64_avg = aom_dist_wtd_sad128x64_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad16x16_avg = aom_dist_wtd_sad16x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x16_avg = aom_dist_wtd_sad16x16_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad16x32_avg = aom_dist_wtd_sad16x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x32_avg = aom_dist_wtd_sad16x32_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad16x8_avg = aom_dist_wtd_sad16x8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad16x8_avg = aom_dist_wtd_sad16x8_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad32x16_avg = aom_dist_wtd_sad32x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x16_avg = aom_dist_wtd_sad32x16_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad32x32_avg = aom_dist_wtd_sad32x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x32_avg = aom_dist_wtd_sad32x32_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad32x64_avg = aom_dist_wtd_sad32x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad32x64_avg = aom_dist_wtd_sad32x64_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad64x128_avg = aom_dist_wtd_sad64x128_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x128_avg = aom_dist_wtd_sad64x128_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad64x32_avg = aom_dist_wtd_sad64x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x32_avg = aom_dist_wtd_sad64x32_avg_neon_dotprod;
+-  }
+   aom_dist_wtd_sad64x64_avg = aom_dist_wtd_sad64x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_dist_wtd_sad64x64_avg = aom_dist_wtd_sad64x64_avg_neon_dotprod;
+-  }
+   aom_get_var_sse_sum_16x16_dual = aom_get_var_sse_sum_16x16_dual_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_get_var_sse_sum_16x16_dual =
+-        aom_get_var_sse_sum_16x16_dual_neon_dotprod;
+-  }
+   aom_get_var_sse_sum_8x8_quad = aom_get_var_sse_sum_8x8_quad_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_get_var_sse_sum_8x8_quad = aom_get_var_sse_sum_8x8_quad_neon_dotprod;
+-  }
+   aom_mse16x16 = aom_mse16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse16x16 = aom_mse16x16_neon_dotprod;
+-  }
+   aom_mse16x8 = aom_mse16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse16x8 = aom_mse16x8_neon_dotprod;
+-  }
+   aom_mse8x16 = aom_mse8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse8x16 = aom_mse8x16_neon_dotprod;
+-  }
+   aom_mse8x8 = aom_mse8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_mse8x8 = aom_mse8x8_neon_dotprod;
+-  }
+   aom_sad128x128 = aom_sad128x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128 = aom_sad128x128_neon_dotprod;
+-  }
+   aom_sad128x128_avg = aom_sad128x128_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128_avg = aom_sad128x128_avg_neon_dotprod;
+-  }
+   aom_sad128x128x3d = aom_sad128x128x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128x3d = aom_sad128x128x3d_neon_dotprod;
+-  }
+   aom_sad128x128x4d = aom_sad128x128x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x128x4d = aom_sad128x128x4d_neon_dotprod;
+-  }
+   aom_sad128x64 = aom_sad128x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64 = aom_sad128x64_neon_dotprod;
+-  }
+   aom_sad128x64_avg = aom_sad128x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64_avg = aom_sad128x64_avg_neon_dotprod;
+-  }
+   aom_sad128x64x3d = aom_sad128x64x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64x3d = aom_sad128x64x3d_neon_dotprod;
+-  }
+   aom_sad128x64x4d = aom_sad128x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad128x64x4d = aom_sad128x64x4d_neon_dotprod;
+-  }
+   aom_sad16x16 = aom_sad16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16 = aom_sad16x16_neon_dotprod;
+-  }
+   aom_sad16x16_avg = aom_sad16x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16_avg = aom_sad16x16_avg_neon_dotprod;
+-  }
+   aom_sad16x16x3d = aom_sad16x16x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16x3d = aom_sad16x16x3d_neon_dotprod;
+-  }
+   aom_sad16x16x4d = aom_sad16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x16x4d = aom_sad16x16x4d_neon_dotprod;
+-  }
+   aom_sad16x32 = aom_sad16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32 = aom_sad16x32_neon_dotprod;
+-  }
+   aom_sad16x32_avg = aom_sad16x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32_avg = aom_sad16x32_avg_neon_dotprod;
+-  }
+   aom_sad16x32x3d = aom_sad16x32x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32x3d = aom_sad16x32x3d_neon_dotprod;
+-  }
+   aom_sad16x32x4d = aom_sad16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x32x4d = aom_sad16x32x4d_neon_dotprod;
+-  }
+   aom_sad16x8 = aom_sad16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8 = aom_sad16x8_neon_dotprod;
+-  }
+   aom_sad16x8_avg = aom_sad16x8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8_avg = aom_sad16x8_avg_neon_dotprod;
+-  }
+   aom_sad16x8x3d = aom_sad16x8x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8x3d = aom_sad16x8x3d_neon_dotprod;
+-  }
+   aom_sad16x8x4d = aom_sad16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad16x8x4d = aom_sad16x8x4d_neon_dotprod;
+-  }
+   aom_sad32x16 = aom_sad32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16 = aom_sad32x16_neon_dotprod;
+-  }
+   aom_sad32x16_avg = aom_sad32x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16_avg = aom_sad32x16_avg_neon_dotprod;
+-  }
+   aom_sad32x16x3d = aom_sad32x16x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16x3d = aom_sad32x16x3d_neon_dotprod;
+-  }
+   aom_sad32x16x4d = aom_sad32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x16x4d = aom_sad32x16x4d_neon_dotprod;
+-  }
+   aom_sad32x32 = aom_sad32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32 = aom_sad32x32_neon_dotprod;
+-  }
+   aom_sad32x32_avg = aom_sad32x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32_avg = aom_sad32x32_avg_neon_dotprod;
+-  }
+   aom_sad32x32x3d = aom_sad32x32x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32x3d = aom_sad32x32x3d_neon_dotprod;
+-  }
+   aom_sad32x32x4d = aom_sad32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x32x4d = aom_sad32x32x4d_neon_dotprod;
+-  }
+   aom_sad32x64 = aom_sad32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64 = aom_sad32x64_neon_dotprod;
+-  }
+   aom_sad32x64_avg = aom_sad32x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64_avg = aom_sad32x64_avg_neon_dotprod;
+-  }
+   aom_sad32x64x3d = aom_sad32x64x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64x3d = aom_sad32x64x3d_neon_dotprod;
+-  }
+   aom_sad32x64x4d = aom_sad32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad32x64x4d = aom_sad32x64x4d_neon_dotprod;
+-  }
+   aom_sad64x128 = aom_sad64x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128 = aom_sad64x128_neon_dotprod;
+-  }
+   aom_sad64x128_avg = aom_sad64x128_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128_avg = aom_sad64x128_avg_neon_dotprod;
+-  }
+   aom_sad64x128x3d = aom_sad64x128x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128x3d = aom_sad64x128x3d_neon_dotprod;
+-  }
+   aom_sad64x128x4d = aom_sad64x128x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x128x4d = aom_sad64x128x4d_neon_dotprod;
+-  }
+   aom_sad64x32 = aom_sad64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32 = aom_sad64x32_neon_dotprod;
+-  }
+   aom_sad64x32_avg = aom_sad64x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32_avg = aom_sad64x32_avg_neon_dotprod;
+-  }
+   aom_sad64x32x3d = aom_sad64x32x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32x3d = aom_sad64x32x3d_neon_dotprod;
+-  }
+   aom_sad64x32x4d = aom_sad64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x32x4d = aom_sad64x32x4d_neon_dotprod;
+-  }
+   aom_sad64x64 = aom_sad64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64 = aom_sad64x64_neon_dotprod;
+-  }
+   aom_sad64x64_avg = aom_sad64x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64_avg = aom_sad64x64_avg_neon_dotprod;
+-  }
+   aom_sad64x64x3d = aom_sad64x64x3d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64x3d = aom_sad64x64x3d_neon_dotprod;
+-  }
+   aom_sad64x64x4d = aom_sad64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad64x64x4d = aom_sad64x64x4d_neon_dotprod;
+-  }
+   aom_sad_skip_128x128 = aom_sad_skip_128x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x128 = aom_sad_skip_128x128_neon_dotprod;
+-  }
+   aom_sad_skip_128x128x4d = aom_sad_skip_128x128x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x128x4d = aom_sad_skip_128x128x4d_neon_dotprod;
+-  }
+   aom_sad_skip_128x64 = aom_sad_skip_128x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x64 = aom_sad_skip_128x64_neon_dotprod;
+-  }
+   aom_sad_skip_128x64x4d = aom_sad_skip_128x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_128x64x4d = aom_sad_skip_128x64x4d_neon_dotprod;
+-  }
+   aom_sad_skip_16x16 = aom_sad_skip_16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x16 = aom_sad_skip_16x16_neon_dotprod;
+-  }
+   aom_sad_skip_16x16x4d = aom_sad_skip_16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x16x4d = aom_sad_skip_16x16x4d_neon_dotprod;
+-  }
+   aom_sad_skip_16x32 = aom_sad_skip_16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x32 = aom_sad_skip_16x32_neon_dotprod;
+-  }
+   aom_sad_skip_16x32x4d = aom_sad_skip_16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x32x4d = aom_sad_skip_16x32x4d_neon_dotprod;
+-  }
+   aom_sad_skip_16x8 = aom_sad_skip_16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x8 = aom_sad_skip_16x8_neon_dotprod;
+-  }
+   aom_sad_skip_16x8x4d = aom_sad_skip_16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_16x8x4d = aom_sad_skip_16x8x4d_neon_dotprod;
+-  }
+   aom_sad_skip_32x16 = aom_sad_skip_32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x16 = aom_sad_skip_32x16_neon_dotprod;
+-  }
+   aom_sad_skip_32x16x4d = aom_sad_skip_32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x16x4d = aom_sad_skip_32x16x4d_neon_dotprod;
+-  }
+   aom_sad_skip_32x32 = aom_sad_skip_32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x32 = aom_sad_skip_32x32_neon_dotprod;
+-  }
+   aom_sad_skip_32x32x4d = aom_sad_skip_32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x32x4d = aom_sad_skip_32x32x4d_neon_dotprod;
+-  }
+   aom_sad_skip_32x64 = aom_sad_skip_32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x64 = aom_sad_skip_32x64_neon_dotprod;
+-  }
+   aom_sad_skip_32x64x4d = aom_sad_skip_32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_32x64x4d = aom_sad_skip_32x64x4d_neon_dotprod;
+-  }
+   aom_sad_skip_64x128 = aom_sad_skip_64x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x128 = aom_sad_skip_64x128_neon_dotprod;
+-  }
+   aom_sad_skip_64x128x4d = aom_sad_skip_64x128x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x128x4d = aom_sad_skip_64x128x4d_neon_dotprod;
+-  }
+   aom_sad_skip_64x32 = aom_sad_skip_64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x32 = aom_sad_skip_64x32_neon_dotprod;
+-  }
+   aom_sad_skip_64x32x4d = aom_sad_skip_64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x32x4d = aom_sad_skip_64x32x4d_neon_dotprod;
+-  }
+   aom_sad_skip_64x64 = aom_sad_skip_64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x64 = aom_sad_skip_64x64_neon_dotprod;
+-  }
+   aom_sad_skip_64x64x4d = aom_sad_skip_64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sad_skip_64x64x4d = aom_sad_skip_64x64x4d_neon_dotprod;
+-  }
+   aom_sse = aom_sse_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_sse = aom_sse_neon_dotprod;
+-  }
+   aom_var_2d_u8 = aom_var_2d_u8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_var_2d_u8 = aom_var_2d_u8_neon_dotprod;
+-  }
+   aom_variance128x128 = aom_variance128x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance128x128 = aom_variance128x128_neon_dotprod;
+-  }
+   aom_variance128x64 = aom_variance128x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance128x64 = aom_variance128x64_neon_dotprod;
+-  }
+   aom_variance16x16 = aom_variance16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x16 = aom_variance16x16_neon_dotprod;
+-  }
+   aom_variance16x32 = aom_variance16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x32 = aom_variance16x32_neon_dotprod;
+-  }
+   aom_variance16x8 = aom_variance16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance16x8 = aom_variance16x8_neon_dotprod;
+-  }
+   aom_variance32x16 = aom_variance32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x16 = aom_variance32x16_neon_dotprod;
+-  }
+   aom_variance32x32 = aom_variance32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x32 = aom_variance32x32_neon_dotprod;
+-  }
+   aom_variance32x64 = aom_variance32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance32x64 = aom_variance32x64_neon_dotprod;
+-  }
+   aom_variance4x4 = aom_variance4x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance4x4 = aom_variance4x4_neon_dotprod;
+-  }
+   aom_variance4x8 = aom_variance4x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance4x8 = aom_variance4x8_neon_dotprod;
+-  }
+   aom_variance64x128 = aom_variance64x128_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x128 = aom_variance64x128_neon_dotprod;
+-  }
+   aom_variance64x32 = aom_variance64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x32 = aom_variance64x32_neon_dotprod;
+-  }
+   aom_variance64x64 = aom_variance64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance64x64 = aom_variance64x64_neon_dotprod;
+-  }
+   aom_variance8x16 = aom_variance8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x16 = aom_variance8x16_neon_dotprod;
+-  }
+   aom_variance8x4 = aom_variance8x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x4 = aom_variance8x4_neon_dotprod;
+-  }
+   aom_variance8x8 = aom_variance8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    aom_variance8x8 = aom_variance8x8_neon_dotprod;
+-  }
+ }
+ #endif
+ 
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/av1_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/av1_rtcd.h
+index 3cb2c5ab7..7c11d83e3 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/av1_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libaom/source/config/win/arm64-cpu-detect/config/av1_rtcd.h
+@@ -1999,37 +1999,22 @@ static void setup_rtcd_internal(void) {
+   (void)flags;
+ 
+   av1_convolve_2d_sr = av1_convolve_2d_sr_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_convolve_2d_sr = av1_convolve_2d_sr_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     av1_convolve_2d_sr = av1_convolve_2d_sr_neon_i8mm;
+   }
+   av1_convolve_x_sr = av1_convolve_x_sr_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_convolve_x_sr = av1_convolve_x_sr_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     av1_convolve_x_sr = av1_convolve_x_sr_neon_i8mm;
+   }
+   av1_dist_wtd_convolve_2d = av1_dist_wtd_convolve_2d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_dist_wtd_convolve_2d = av1_dist_wtd_convolve_2d_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     av1_dist_wtd_convolve_2d = av1_dist_wtd_convolve_2d_neon_i8mm;
+   }
+   av1_dist_wtd_convolve_x = av1_dist_wtd_convolve_x_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    av1_dist_wtd_convolve_x = av1_dist_wtd_convolve_x_neon_dotprod;
+-  }
+   if (flags & HAS_NEON_I8MM) {
+     av1_dist_wtd_convolve_x = av1_dist_wtd_convolve_x_neon_i8mm;
+   }
+   av1_get_crc32c_value = av1_get_crc32c_value_c;
+-  if (flags & HAS_ARM_CRC32) {
+-    av1_get_crc32c_value = av1_get_crc32c_value_arm_crc32;
+-  }
+   av1_warp_affine = av1_warp_affine_neon;
+   if (flags & HAS_NEON_I8MM) {
+     av1_warp_affine = av1_warp_affine_neon_i8mm;
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/ios/arm64/vpx_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/ios/arm64/vpx_dsp_rtcd.h
+index 56a972c8e..196225dd4 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/ios/arm64/vpx_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/ios/arm64/vpx_dsp_rtcd.h
+@@ -3458,287 +3458,71 @@ static void setup_rtcd_internal(void) {
+   (void)flags;
+ 
+   vpx_convolve8 = vpx_convolve8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8 = vpx_convolve8_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8 = vpx_convolve8_neon_i8mm;
+-  }
+   vpx_convolve8_avg = vpx_convolve8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_i8mm;
+-  }
+   vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_i8mm;
+-  }
+   vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_i8mm;
+-  }
+   vpx_convolve8_horiz = vpx_convolve8_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_i8mm;
+-  }
+   vpx_convolve8_vert = vpx_convolve8_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_i8mm;
+-  }
+   vpx_get16x16var = vpx_get16x16var_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get16x16var = vpx_get16x16var_neon_dotprod;
+-  }
+   vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon_dotprod;
+-  }
+   vpx_get8x8var = vpx_get8x8var_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get8x8var = vpx_get8x8var_neon_dotprod;
+-  }
+   vpx_mse16x16 = vpx_mse16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x16 = vpx_mse16x16_neon_dotprod;
+-  }
+   vpx_mse16x8 = vpx_mse16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x8 = vpx_mse16x8_neon_dotprod;
+-  }
+   vpx_mse8x16 = vpx_mse8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x16 = vpx_mse8x16_neon_dotprod;
+-  }
+   vpx_mse8x8 = vpx_mse8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x8 = vpx_mse8x8_neon_dotprod;
+-  }
+   vpx_sad16x16 = vpx_sad16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16 = vpx_sad16x16_neon_dotprod;
+-  }
+   vpx_sad16x16_avg = vpx_sad16x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16_avg = vpx_sad16x16_avg_neon_dotprod;
+-  }
+   vpx_sad16x16x4d = vpx_sad16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16x4d = vpx_sad16x16x4d_neon_dotprod;
+-  }
+   vpx_sad16x32 = vpx_sad16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32 = vpx_sad16x32_neon_dotprod;
+-  }
+   vpx_sad16x32_avg = vpx_sad16x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32_avg = vpx_sad16x32_avg_neon_dotprod;
+-  }
+   vpx_sad16x32x4d = vpx_sad16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32x4d = vpx_sad16x32x4d_neon_dotprod;
+-  }
+   vpx_sad16x8 = vpx_sad16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8 = vpx_sad16x8_neon_dotprod;
+-  }
+   vpx_sad16x8_avg = vpx_sad16x8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8_avg = vpx_sad16x8_avg_neon_dotprod;
+-  }
+   vpx_sad16x8x4d = vpx_sad16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8x4d = vpx_sad16x8x4d_neon_dotprod;
+-  }
+   vpx_sad32x16 = vpx_sad32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16 = vpx_sad32x16_neon_dotprod;
+-  }
+   vpx_sad32x16_avg = vpx_sad32x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16_avg = vpx_sad32x16_avg_neon_dotprod;
+-  }
+   vpx_sad32x16x4d = vpx_sad32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16x4d = vpx_sad32x16x4d_neon_dotprod;
+-  }
+   vpx_sad32x32 = vpx_sad32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32 = vpx_sad32x32_neon_dotprod;
+-  }
+   vpx_sad32x32_avg = vpx_sad32x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32_avg = vpx_sad32x32_avg_neon_dotprod;
+-  }
+   vpx_sad32x32x4d = vpx_sad32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32x4d = vpx_sad32x32x4d_neon_dotprod;
+-  }
+   vpx_sad32x64 = vpx_sad32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64 = vpx_sad32x64_neon_dotprod;
+-  }
+   vpx_sad32x64_avg = vpx_sad32x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64_avg = vpx_sad32x64_avg_neon_dotprod;
+-  }
+   vpx_sad32x64x4d = vpx_sad32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64x4d = vpx_sad32x64x4d_neon_dotprod;
+-  }
+   vpx_sad64x32 = vpx_sad64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32 = vpx_sad64x32_neon_dotprod;
+-  }
+   vpx_sad64x32_avg = vpx_sad64x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32_avg = vpx_sad64x32_avg_neon_dotprod;
+-  }
+   vpx_sad64x32x4d = vpx_sad64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32x4d = vpx_sad64x32x4d_neon_dotprod;
+-  }
+   vpx_sad64x64 = vpx_sad64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64 = vpx_sad64x64_neon_dotprod;
+-  }
+   vpx_sad64x64_avg = vpx_sad64x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64_avg = vpx_sad64x64_avg_neon_dotprod;
+-  }
+   vpx_sad64x64x4d = vpx_sad64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64x4d = vpx_sad64x64x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon_dotprod;
+-  }
+   vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon_dotprod;
+-  }
+   vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon_dotprod;
+-  }
+   vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon_dotprod;
+-  }
+   vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon_dotprod;
+-  }
+   vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon_dotprod;
+-  }
+   vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon_dotprod;
+-  }
+   vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon_dotprod;
+-  }
+   vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon_dotprod;
+-  }
+   vpx_variance16x16 = vpx_variance16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x16 = vpx_variance16x16_neon_dotprod;
+-  }
+   vpx_variance16x32 = vpx_variance16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x32 = vpx_variance16x32_neon_dotprod;
+-  }
+   vpx_variance16x8 = vpx_variance16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x8 = vpx_variance16x8_neon_dotprod;
+-  }
+   vpx_variance32x16 = vpx_variance32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x16 = vpx_variance32x16_neon_dotprod;
+-  }
+   vpx_variance32x32 = vpx_variance32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x32 = vpx_variance32x32_neon_dotprod;
+-  }
+   vpx_variance32x64 = vpx_variance32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x64 = vpx_variance32x64_neon_dotprod;
+-  }
+   vpx_variance4x4 = vpx_variance4x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x4 = vpx_variance4x4_neon_dotprod;
+-  }
+   vpx_variance4x8 = vpx_variance4x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x8 = vpx_variance4x8_neon_dotprod;
+-  }
+   vpx_variance64x32 = vpx_variance64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x32 = vpx_variance64x32_neon_dotprod;
+-  }
+   vpx_variance64x64 = vpx_variance64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x64 = vpx_variance64x64_neon_dotprod;
+-  }
+   vpx_variance8x16 = vpx_variance8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x16 = vpx_variance8x16_neon_dotprod;
+-  }
+   vpx_variance8x4 = vpx_variance8x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x4 = vpx_variance8x4_neon_dotprod;
+-  }
+   vpx_variance8x8 = vpx_variance8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x8 = vpx_variance8x8_neon_dotprod;
+-  }
+ }
+ #endif
+ 
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64-highbd/vpx_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64-highbd/vpx_dsp_rtcd.h
+index abd70e98d..568d481c3 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64-highbd/vpx_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64-highbd/vpx_dsp_rtcd.h
+@@ -7686,399 +7686,201 @@ static void setup_rtcd_internal(void) {
+ 
+   vpx_convolve8 = vpx_convolve8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8 = vpx_convolve8_neon_dotprod;
+-  }
+ #endif
+   vpx_convolve8_avg = vpx_convolve8_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_dotprod;
+-  }
+ #endif
+   vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_dotprod;
+-  }
+ #endif
+   vpx_convolve8_horiz = vpx_convolve8_horiz_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_dotprod;
+-  }
+ #endif
+   vpx_convolve8_vert = vpx_convolve8_vert_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_dotprod;
+-  }
+ #endif
+   vpx_get16x16var = vpx_get16x16var_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get16x16var = vpx_get16x16var_neon_dotprod;
+-  }
+ #endif
+   vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon_dotprod;
+-  }
+ #endif
+   vpx_get8x8var = vpx_get8x8var_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get8x8var = vpx_get8x8var_neon_dotprod;
+-  }
+ #endif
+   vpx_mse16x16 = vpx_mse16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x16 = vpx_mse16x16_neon_dotprod;
+-  }
+ #endif
+   vpx_mse16x8 = vpx_mse16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x8 = vpx_mse16x8_neon_dotprod;
+-  }
+ #endif
+   vpx_mse8x16 = vpx_mse8x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x16 = vpx_mse8x16_neon_dotprod;
+-  }
+ #endif
+   vpx_mse8x8 = vpx_mse8x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x8 = vpx_mse8x8_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x16 = vpx_sad16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16 = vpx_sad16x16_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x16_avg = vpx_sad16x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16_avg = vpx_sad16x16_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x16x4d = vpx_sad16x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16x4d = vpx_sad16x16x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x32 = vpx_sad16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32 = vpx_sad16x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x32_avg = vpx_sad16x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32_avg = vpx_sad16x32_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x32x4d = vpx_sad16x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32x4d = vpx_sad16x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x8 = vpx_sad16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8 = vpx_sad16x8_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x8_avg = vpx_sad16x8_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8_avg = vpx_sad16x8_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad16x8x4d = vpx_sad16x8x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8x4d = vpx_sad16x8x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x16 = vpx_sad32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16 = vpx_sad32x16_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x16_avg = vpx_sad32x16_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16_avg = vpx_sad32x16_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x16x4d = vpx_sad32x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16x4d = vpx_sad32x16x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x32 = vpx_sad32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32 = vpx_sad32x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x32_avg = vpx_sad32x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32_avg = vpx_sad32x32_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x32x4d = vpx_sad32x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32x4d = vpx_sad32x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x64 = vpx_sad32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64 = vpx_sad32x64_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x64_avg = vpx_sad32x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64_avg = vpx_sad32x64_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad32x64x4d = vpx_sad32x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64x4d = vpx_sad32x64x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x32 = vpx_sad64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32 = vpx_sad64x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x32_avg = vpx_sad64x32_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32_avg = vpx_sad64x32_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x32x4d = vpx_sad64x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32x4d = vpx_sad64x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x64 = vpx_sad64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64 = vpx_sad64x64_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x64_avg = vpx_sad64x64_avg_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64_avg = vpx_sad64x64_avg_neon_dotprod;
+-  }
+ #endif
+   vpx_sad64x64x4d = vpx_sad64x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64x4d = vpx_sad64x64x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon_dotprod;
+-  }
+ #endif
+   vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon_dotprod;
+-  }
+ #endif
+   vpx_variance16x16 = vpx_variance16x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x16 = vpx_variance16x16_neon_dotprod;
+-  }
+ #endif
+   vpx_variance16x32 = vpx_variance16x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x32 = vpx_variance16x32_neon_dotprod;
+-  }
+ #endif
+   vpx_variance16x8 = vpx_variance16x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x8 = vpx_variance16x8_neon_dotprod;
+-  }
+ #endif
+   vpx_variance32x16 = vpx_variance32x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x16 = vpx_variance32x16_neon_dotprod;
+-  }
+ #endif
+   vpx_variance32x32 = vpx_variance32x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x32 = vpx_variance32x32_neon_dotprod;
+-  }
+ #endif
+   vpx_variance32x64 = vpx_variance32x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x64 = vpx_variance32x64_neon_dotprod;
+-  }
+ #endif
+   vpx_variance4x4 = vpx_variance4x4_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x4 = vpx_variance4x4_neon_dotprod;
+-  }
+ #endif
+   vpx_variance4x8 = vpx_variance4x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x8 = vpx_variance4x8_neon_dotprod;
+-  }
+ #endif
+   vpx_variance64x32 = vpx_variance64x32_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x32 = vpx_variance64x32_neon_dotprod;
+-  }
+ #endif
+   vpx_variance64x64 = vpx_variance64x64_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x64 = vpx_variance64x64_neon_dotprod;
+-  }
+ #endif
+   vpx_variance8x16 = vpx_variance8x16_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x16 = vpx_variance8x16_neon_dotprod;
+-  }
+ #endif
+   vpx_variance8x4 = vpx_variance8x4_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x4 = vpx_variance8x4_neon_dotprod;
+-  }
+ #endif
+   vpx_variance8x8 = vpx_variance8x8_neon;
+ #if HAVE_NEON_DOTPROD
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x8 = vpx_variance8x8_neon_dotprod;
+-  }
+ #endif
+ }
+ #endif
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64/vpx_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64/vpx_dsp_rtcd.h
+index 56a972c8e..196225dd4 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64/vpx_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/linux/arm64/vpx_dsp_rtcd.h
+@@ -3458,287 +3458,71 @@ static void setup_rtcd_internal(void) {
+   (void)flags;
+ 
+   vpx_convolve8 = vpx_convolve8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8 = vpx_convolve8_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8 = vpx_convolve8_neon_i8mm;
+-  }
+   vpx_convolve8_avg = vpx_convolve8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_i8mm;
+-  }
+   vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_i8mm;
+-  }
+   vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_i8mm;
+-  }
+   vpx_convolve8_horiz = vpx_convolve8_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_i8mm;
+-  }
+   vpx_convolve8_vert = vpx_convolve8_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_dotprod;
+-  }
+-  if (flags & HAS_NEON_I8MM) {
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_i8mm;
+-  }
+   vpx_get16x16var = vpx_get16x16var_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get16x16var = vpx_get16x16var_neon_dotprod;
+-  }
+   vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon_dotprod;
+-  }
+   vpx_get8x8var = vpx_get8x8var_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_get8x8var = vpx_get8x8var_neon_dotprod;
+-  }
+   vpx_mse16x16 = vpx_mse16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x16 = vpx_mse16x16_neon_dotprod;
+-  }
+   vpx_mse16x8 = vpx_mse16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse16x8 = vpx_mse16x8_neon_dotprod;
+-  }
+   vpx_mse8x16 = vpx_mse8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x16 = vpx_mse8x16_neon_dotprod;
+-  }
+   vpx_mse8x8 = vpx_mse8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_mse8x8 = vpx_mse8x8_neon_dotprod;
+-  }
+   vpx_sad16x16 = vpx_sad16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16 = vpx_sad16x16_neon_dotprod;
+-  }
+   vpx_sad16x16_avg = vpx_sad16x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16_avg = vpx_sad16x16_avg_neon_dotprod;
+-  }
+   vpx_sad16x16x4d = vpx_sad16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x16x4d = vpx_sad16x16x4d_neon_dotprod;
+-  }
+   vpx_sad16x32 = vpx_sad16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32 = vpx_sad16x32_neon_dotprod;
+-  }
+   vpx_sad16x32_avg = vpx_sad16x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32_avg = vpx_sad16x32_avg_neon_dotprod;
+-  }
+   vpx_sad16x32x4d = vpx_sad16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x32x4d = vpx_sad16x32x4d_neon_dotprod;
+-  }
+   vpx_sad16x8 = vpx_sad16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8 = vpx_sad16x8_neon_dotprod;
+-  }
+   vpx_sad16x8_avg = vpx_sad16x8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8_avg = vpx_sad16x8_avg_neon_dotprod;
+-  }
+   vpx_sad16x8x4d = vpx_sad16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad16x8x4d = vpx_sad16x8x4d_neon_dotprod;
+-  }
+   vpx_sad32x16 = vpx_sad32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16 = vpx_sad32x16_neon_dotprod;
+-  }
+   vpx_sad32x16_avg = vpx_sad32x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16_avg = vpx_sad32x16_avg_neon_dotprod;
+-  }
+   vpx_sad32x16x4d = vpx_sad32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x16x4d = vpx_sad32x16x4d_neon_dotprod;
+-  }
+   vpx_sad32x32 = vpx_sad32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32 = vpx_sad32x32_neon_dotprod;
+-  }
+   vpx_sad32x32_avg = vpx_sad32x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32_avg = vpx_sad32x32_avg_neon_dotprod;
+-  }
+   vpx_sad32x32x4d = vpx_sad32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x32x4d = vpx_sad32x32x4d_neon_dotprod;
+-  }
+   vpx_sad32x64 = vpx_sad32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64 = vpx_sad32x64_neon_dotprod;
+-  }
+   vpx_sad32x64_avg = vpx_sad32x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64_avg = vpx_sad32x64_avg_neon_dotprod;
+-  }
+   vpx_sad32x64x4d = vpx_sad32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad32x64x4d = vpx_sad32x64x4d_neon_dotprod;
+-  }
+   vpx_sad64x32 = vpx_sad64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32 = vpx_sad64x32_neon_dotprod;
+-  }
+   vpx_sad64x32_avg = vpx_sad64x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32_avg = vpx_sad64x32_avg_neon_dotprod;
+-  }
+   vpx_sad64x32x4d = vpx_sad64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x32x4d = vpx_sad64x32x4d_neon_dotprod;
+-  }
+   vpx_sad64x64 = vpx_sad64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64 = vpx_sad64x64_neon_dotprod;
+-  }
+   vpx_sad64x64_avg = vpx_sad64x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64_avg = vpx_sad64x64_avg_neon_dotprod;
+-  }
+   vpx_sad64x64x4d = vpx_sad64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad64x64x4d = vpx_sad64x64x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon_dotprod;
+-  }
+   vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon_dotprod;
+-  }
+   vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon_dotprod;
+-  }
+   vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon_dotprod;
+-  }
+   vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon_dotprod;
+-  }
+   vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon_dotprod;
+-  }
+   vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon_dotprod;
+-  }
+   vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon_dotprod;
+-  }
+   vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon_dotprod;
+-  }
+   vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon_dotprod;
+-  }
+   vpx_variance16x16 = vpx_variance16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x16 = vpx_variance16x16_neon_dotprod;
+-  }
+   vpx_variance16x32 = vpx_variance16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x32 = vpx_variance16x32_neon_dotprod;
+-  }
+   vpx_variance16x8 = vpx_variance16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance16x8 = vpx_variance16x8_neon_dotprod;
+-  }
+   vpx_variance32x16 = vpx_variance32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x16 = vpx_variance32x16_neon_dotprod;
+-  }
+   vpx_variance32x32 = vpx_variance32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x32 = vpx_variance32x32_neon_dotprod;
+-  }
+   vpx_variance32x64 = vpx_variance32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance32x64 = vpx_variance32x64_neon_dotprod;
+-  }
+   vpx_variance4x4 = vpx_variance4x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x4 = vpx_variance4x4_neon_dotprod;
+-  }
+   vpx_variance4x8 = vpx_variance4x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance4x8 = vpx_variance4x8_neon_dotprod;
+-  }
+   vpx_variance64x32 = vpx_variance64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x32 = vpx_variance64x32_neon_dotprod;
+-  }
+   vpx_variance64x64 = vpx_variance64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance64x64 = vpx_variance64x64_neon_dotprod;
+-  }
+   vpx_variance8x16 = vpx_variance8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x16 = vpx_variance8x16_neon_dotprod;
+-  }
+   vpx_variance8x4 = vpx_variance8x4_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x4 = vpx_variance8x4_neon_dotprod;
+-  }
+   vpx_variance8x8 = vpx_variance8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD) {
+-    vpx_variance8x8 = vpx_variance8x8_neon_dotprod;
+-  }
+ }
+ #endif
+ 
+diff --git a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/win/arm64-highbd/vpx_dsp_rtcd.h b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/win/arm64-highbd/vpx_dsp_rtcd.h
+index d5876833d..d50bb0722 100644
+--- a/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/win/arm64-highbd/vpx_dsp_rtcd.h
++++ b/Source/ThirdParty/libwebrtc/Source/third_party/libvpx/source/config/win/arm64-highbd/vpx_dsp_rtcd.h
+@@ -7685,215 +7685,71 @@ static void setup_rtcd_internal(void) {
+   (void)flags;
+ 
+   vpx_convolve8 = vpx_convolve8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8 = vpx_convolve8_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8 = vpx_convolve8_neon_i8mm;
+   vpx_convolve8_avg = vpx_convolve8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8_avg = vpx_convolve8_avg_neon_i8mm;
+   vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8_avg_horiz = vpx_convolve8_avg_horiz_neon_i8mm;
+   vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8_avg_vert = vpx_convolve8_avg_vert_neon_i8mm;
+   vpx_convolve8_horiz = vpx_convolve8_horiz_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8_horiz = vpx_convolve8_horiz_neon_i8mm;
+   vpx_convolve8_vert = vpx_convolve8_vert_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_dotprod;
+-  if (flags & HAS_NEON_I8MM)
+-    vpx_convolve8_vert = vpx_convolve8_vert_neon_i8mm;
+   vpx_get16x16var = vpx_get16x16var_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_get16x16var = vpx_get16x16var_neon_dotprod;
+   vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_get4x4sse_cs = vpx_get4x4sse_cs_neon_dotprod;
+   vpx_get8x8var = vpx_get8x8var_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_get8x8var = vpx_get8x8var_neon_dotprod;
+   vpx_mse16x16 = vpx_mse16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_mse16x16 = vpx_mse16x16_neon_dotprod;
+   vpx_mse16x8 = vpx_mse16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_mse16x8 = vpx_mse16x8_neon_dotprod;
+   vpx_mse8x16 = vpx_mse8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_mse8x16 = vpx_mse8x16_neon_dotprod;
+   vpx_mse8x8 = vpx_mse8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_mse8x8 = vpx_mse8x8_neon_dotprod;
+   vpx_sad16x16 = vpx_sad16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x16 = vpx_sad16x16_neon_dotprod;
+   vpx_sad16x16_avg = vpx_sad16x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x16_avg = vpx_sad16x16_avg_neon_dotprod;
+   vpx_sad16x16x4d = vpx_sad16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x16x4d = vpx_sad16x16x4d_neon_dotprod;
+   vpx_sad16x32 = vpx_sad16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x32 = vpx_sad16x32_neon_dotprod;
+   vpx_sad16x32_avg = vpx_sad16x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x32_avg = vpx_sad16x32_avg_neon_dotprod;
+   vpx_sad16x32x4d = vpx_sad16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x32x4d = vpx_sad16x32x4d_neon_dotprod;
+   vpx_sad16x8 = vpx_sad16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x8 = vpx_sad16x8_neon_dotprod;
+   vpx_sad16x8_avg = vpx_sad16x8_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x8_avg = vpx_sad16x8_avg_neon_dotprod;
+   vpx_sad16x8x4d = vpx_sad16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad16x8x4d = vpx_sad16x8x4d_neon_dotprod;
+   vpx_sad32x16 = vpx_sad32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x16 = vpx_sad32x16_neon_dotprod;
+   vpx_sad32x16_avg = vpx_sad32x16_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x16_avg = vpx_sad32x16_avg_neon_dotprod;
+   vpx_sad32x16x4d = vpx_sad32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x16x4d = vpx_sad32x16x4d_neon_dotprod;
+   vpx_sad32x32 = vpx_sad32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x32 = vpx_sad32x32_neon_dotprod;
+   vpx_sad32x32_avg = vpx_sad32x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x32_avg = vpx_sad32x32_avg_neon_dotprod;
+   vpx_sad32x32x4d = vpx_sad32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x32x4d = vpx_sad32x32x4d_neon_dotprod;
+   vpx_sad32x64 = vpx_sad32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x64 = vpx_sad32x64_neon_dotprod;
+   vpx_sad32x64_avg = vpx_sad32x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x64_avg = vpx_sad32x64_avg_neon_dotprod;
+   vpx_sad32x64x4d = vpx_sad32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad32x64x4d = vpx_sad32x64x4d_neon_dotprod;
+   vpx_sad64x32 = vpx_sad64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x32 = vpx_sad64x32_neon_dotprod;
+   vpx_sad64x32_avg = vpx_sad64x32_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x32_avg = vpx_sad64x32_avg_neon_dotprod;
+   vpx_sad64x32x4d = vpx_sad64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x32x4d = vpx_sad64x32x4d_neon_dotprod;
+   vpx_sad64x64 = vpx_sad64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x64 = vpx_sad64x64_neon_dotprod;
+   vpx_sad64x64_avg = vpx_sad64x64_avg_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x64_avg = vpx_sad64x64_avg_neon_dotprod;
+   vpx_sad64x64x4d = vpx_sad64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad64x64x4d = vpx_sad64x64x4d_neon_dotprod;
+   vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x16 = vpx_sad_skip_16x16_neon_dotprod;
+   vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x16x4d = vpx_sad_skip_16x16x4d_neon_dotprod;
+   vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x32 = vpx_sad_skip_16x32_neon_dotprod;
+   vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x32x4d = vpx_sad_skip_16x32x4d_neon_dotprod;
+   vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x8 = vpx_sad_skip_16x8_neon_dotprod;
+   vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_16x8x4d = vpx_sad_skip_16x8x4d_neon_dotprod;
+   vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x16 = vpx_sad_skip_32x16_neon_dotprod;
+   vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x16x4d = vpx_sad_skip_32x16x4d_neon_dotprod;
+   vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x32 = vpx_sad_skip_32x32_neon_dotprod;
+   vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x32x4d = vpx_sad_skip_32x32x4d_neon_dotprod;
+   vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x64 = vpx_sad_skip_32x64_neon_dotprod;
+   vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_32x64x4d = vpx_sad_skip_32x64x4d_neon_dotprod;
+   vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_64x32 = vpx_sad_skip_64x32_neon_dotprod;
+   vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_64x32x4d = vpx_sad_skip_64x32x4d_neon_dotprod;
+   vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_64x64 = vpx_sad_skip_64x64_neon_dotprod;
+   vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_sad_skip_64x64x4d = vpx_sad_skip_64x64x4d_neon_dotprod;
+   vpx_variance16x16 = vpx_variance16x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance16x16 = vpx_variance16x16_neon_dotprod;
+   vpx_variance16x32 = vpx_variance16x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance16x32 = vpx_variance16x32_neon_dotprod;
+   vpx_variance16x8 = vpx_variance16x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance16x8 = vpx_variance16x8_neon_dotprod;
+   vpx_variance32x16 = vpx_variance32x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance32x16 = vpx_variance32x16_neon_dotprod;
+   vpx_variance32x32 = vpx_variance32x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance32x32 = vpx_variance32x32_neon_dotprod;
+   vpx_variance32x64 = vpx_variance32x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance32x64 = vpx_variance32x64_neon_dotprod;
+   vpx_variance4x4 = vpx_variance4x4_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance4x4 = vpx_variance4x4_neon_dotprod;
+   vpx_variance4x8 = vpx_variance4x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance4x8 = vpx_variance4x8_neon_dotprod;
+   vpx_variance64x32 = vpx_variance64x32_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance64x32 = vpx_variance64x32_neon_dotprod;
+   vpx_variance64x64 = vpx_variance64x64_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance64x64 = vpx_variance64x64_neon_dotprod;
+   vpx_variance8x16 = vpx_variance8x16_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance8x16 = vpx_variance8x16_neon_dotprod;
+   vpx_variance8x4 = vpx_variance8x4_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance8x4 = vpx_variance8x4_neon_dotprod;
+   vpx_variance8x8 = vpx_variance8x8_neon;
+-  if (flags & HAS_NEON_DOTPROD)
+-    vpx_variance8x8 = vpx_variance8x8_neon_dotprod;
+ }
+ #endif
+ 
+diff --git a/Source/ThirdParty/libwebrtc/Source/webrtc/api/candidate.h b/Source/ThirdParty/libwebrtc/Source/webrtc/api/candidate.h
+index 8141d8ce3..6ab332815 100644
+--- a/Source/ThirdParty/libwebrtc/Source/webrtc/api/candidate.h
++++ b/Source/ThirdParty/libwebrtc/Source/webrtc/api/candidate.h
+@@ -107,7 +107,7 @@ class RTC_EXPORT Candidate {
+   // cricket::LOCAL_PORT_TYPE). The type should really be an enum rather than a
+   // string, but until we make that change the lifetime attribute helps us lock
+   // things down. See also the `Port` class.
+-  void set_type(absl::string_view type ABSL_ATTRIBUTE_LIFETIME_BOUND) {
++  void set_type(absl::string_view type) {
+     Assign(type_, type);
+   }
+ 
+diff --git a/Source/WTF/wtf/text/ASCIILiteral.h b/Source/WTF/wtf/text/ASCIILiteral.h
+index aa45371f1..a7069afc0 100644
+--- a/Source/WTF/wtf/text/ASCIILiteral.h
++++ b/Source/WTF/wtf/text/ASCIILiteral.h
+@@ -32,6 +32,10 @@
+ #include <wtf/StdLibExtras.h>
+ #include <wtf/text/SuperFastHash.h>
+ 
++#ifdef __OBJC__
++@class NSString;
++#endif
++
+ namespace WTF {
+ 
+ class PrintStream;
+diff --git a/Source/WebCore/PAL/pal/spi/cocoa/AVFoundationSPI.h b/Source/WebCore/PAL/pal/spi/cocoa/AVFoundationSPI.h
+index 09d6ac7a1..8832955cf 100644
+--- a/Source/WebCore/PAL/pal/spi/cocoa/AVFoundationSPI.h
++++ b/Source/WebCore/PAL/pal/spi/cocoa/AVFoundationSPI.h
+@@ -473,3 +473,16 @@ NS_ASSUME_NONNULL_END
+ @property (nonatomic, copy, nullable, getter=_STSLabel) NSString *STSLabel SPI_AVAILABLE(ios(15.0)) API_UNAVAILABLE(macos, tvos, watchos);
+ @end
+ #endif
++
++#ifdef __OBJC__
++// Le SDK récent déclare AVVideoPerformanceMetrics « indisponible sur macOS », alors que macOS 12 l'a : on y accède par protocole.
++@protocol WKAVVideoPerformanceMetrics
++- (BOOL)respondsToSelector:(SEL)selector;
++- (unsigned long)totalNumberOfVideoFrames;
++- (unsigned long)numberOfDroppedVideoFrames;
++- (unsigned long)numberOfCorruptedVideoFrames;
++- (unsigned long)numberOfDisplayCompositedVideoFrames;
++- (unsigned long)numberOfNonDisplayCompositedVideoFrames;
++- (double)totalFrameDelay;
++@end
++#endif
+diff --git a/Source/WebCore/loader/FrameLoader.cpp b/Source/WebCore/loader/FrameLoader.cpp
+index 1c2a8e9af..6698c30c6 100644
+--- a/Source/WebCore/loader/FrameLoader.cpp
++++ b/Source/WebCore/loader/FrameLoader.cpp
+@@ -2673,7 +2673,7 @@ void FrameLoader::dispatchDidFailProvisionalLoad(DocumentLoader& provisionalDocu
+ 
+ void FrameLoader::handleLoadFailureRecovery(DocumentLoader& documentLoader, const ResourceError& error, bool isHTTPSFirstApplicable)
+ {
+-    FRAMELOADER_RELEASE_LOG(ResourceLoading, "handleLoadFailureRecovery: errorRecoveryMethod: %hhu, isHTTPSFirstApplicable: %d, isHTTPFallbackInProgress: %d", error.errorRecoveryMethod(), isHTTPSFirstApplicable, isHTTPFallbackInProgress());
++    FRAMELOADER_RELEASE_LOG(ResourceLoading, "handleLoadFailureRecovery: errorRecoveryMethod: %hhu, isHTTPSFirstApplicable: %d, isHTTPFallbackInProgress: %d", static_cast<uint8_t>(error.errorRecoveryMethod()), isHTTPSFirstApplicable, isHTTPFallbackInProgress());
+     if (error.errorRecoveryMethod() == ResourceError::ErrorRecoveryMethod::NoRecovery || !isHTTPSFirstApplicable || isHTTPFallbackInProgress()) {
+         if (isHTTPFallbackInProgress())
+             setHTTPFallbackInProgress(false);
+diff --git a/Source/WebCore/platform/graphics/avfoundation/objc/LocalSampleBufferDisplayLayer.mm b/Source/WebCore/platform/graphics/avfoundation/objc/LocalSampleBufferDisplayLayer.mm
+index 704b94e2f..df0c6cac4 100644
+--- a/Source/WebCore/platform/graphics/avfoundation/objc/LocalSampleBufferDisplayLayer.mm
++++ b/Source/WebCore/platform/graphics/avfoundation/objc/LocalSampleBufferDisplayLayer.mm
+@@ -406,8 +406,8 @@ void LocalSampleBufferDisplayLayer::enqueueBufferInternal(CVPixelBufferRef pixel
+ #if !RELEASE_LOG_DISABLED
+     constexpr size_t frameCountPerLog = 1800; // log every minute at 30 fps
+     if (!(m_frameRateMonitor.frameCount() % frameCountPerLog)) {
+-        if (auto* metrics = [m_sampleBufferDisplayLayer videoPerformanceMetrics])
+-            RELEASE_LOG(WebRTC, "LocalSampleBufferDisplayLayer (%{public}s) metrics, total=%lu, dropped=%lu, corrupted=%lu, display-composited=%lu, non-display-composited=%lu (pending=%lu)", m_logIdentifier.utf8().data(), metrics.totalNumberOfVideoFrames, metrics.numberOfDroppedVideoFrames, metrics.numberOfCorruptedVideoFrames, metrics.numberOfDisplayCompositedVideoFrames, metrics.numberOfNonDisplayCompositedVideoFrames, m_pendingVideoFrameQueue.size());
++        if (auto metrics = (id<WKAVVideoPerformanceMetrics>)[m_sampleBufferDisplayLayer videoPerformanceMetrics])
++            RELEASE_LOG(WebRTC, "LocalSampleBufferDisplayLayer (%{public}s) metrics, total=%lu, dropped=%lu, corrupted=%lu, display-composited=%lu, non-display-composited=%lu (pending=%lu)", m_logIdentifier.utf8().data(), [metrics totalNumberOfVideoFrames], [metrics numberOfDroppedVideoFrames], [metrics numberOfCorruptedVideoFrames], [metrics numberOfDisplayCompositedVideoFrames], [metrics numberOfNonDisplayCompositedVideoFrames], m_pendingVideoFrameQueue.size());
+     }
+     m_frameRateMonitor.update();
+ #endif
+diff --git a/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateAVFoundationObjC.mm b/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateAVFoundationObjC.mm
+index 95e64176d..124a57d80 100644
+--- a/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateAVFoundationObjC.mm
++++ b/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateAVFoundationObjC.mm
+@@ -3886,7 +3886,7 @@ std::optional<VideoPlaybackQualityMetrics> MediaPlayerPrivateAVFoundationObjC::v
+ #else
+ ALLOW_NEW_API_WITHOUT_GUARDS_BEGIN
+ 
+-    auto metrics = [videoLayer videoPerformanceMetrics];
++    auto metrics = (id<WKAVVideoPerformanceMetrics>)[videoLayer videoPerformanceMetrics];
+     if (!metrics)
+         return std::nullopt;
+ 
+diff --git a/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateMediaSourceAVFObjC.mm b/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateMediaSourceAVFObjC.mm
+index 00a0cd0e0..44e868878 100644
+--- a/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateMediaSourceAVFObjC.mm
++++ b/Source/WebCore/platform/graphics/avfoundation/objc/MediaPlayerPrivateMediaSourceAVFObjC.mm
+@@ -888,7 +888,7 @@ std::optional<VideoPlaybackQualityMetrics> MediaPlayerPrivateMediaSourceAVFObjC:
+         };
+     }
+ 
+-    auto metrics = [m_sampleBufferDisplayLayer videoPerformanceMetrics];
++    auto metrics = (id<WKAVVideoPerformanceMetrics>)[m_sampleBufferDisplayLayer videoPerformanceMetrics];
+     if (!metrics)
+         return std::nullopt;
+ 
+diff --git a/Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm b/Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm
+index af658be1a..d242422e6 100644
+--- a/Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm
++++ b/Source/WebKit/NetworkProcess/cocoa/NetworkSessionCocoa.mm
+@@ -2185,7 +2185,10 @@ void NetworkSessionCocoa::clearProxyConfigData()
+     forEachSessionWrapper([&contexts] (SessionWrapper& sessionWrapper) {
+         if (!sessionWrapper.session)
+             return;
+-        [contexts.get() addObject:sessionWrapper.session.get()._networkContext];
++        if (![sessionWrapper.session respondsToSelector:@selector(_networkContext)])
++            return;
++        if (id context = [sessionWrapper.session valueForKey:@"_networkContext"])
++            [contexts addObject:context];
+     });
+ 
+     for (nw_context_t context in contexts.get())
+@@ -2230,7 +2233,10 @@ void NetworkSessionCocoa::setProxyConfigData(const Vector<std::pair<Vector<uint8
+     forEachSessionWrapper([&contexts] (SessionWrapper& sessionWrapper) {
+         if (!sessionWrapper.session)
+             return;
+-        [contexts.get() addObject:sessionWrapper.session.get()._networkContext];
++        if (![sessionWrapper.session respondsToSelector:@selector(_networkContext)])
++            return;
++        if (id context = [sessionWrapper.session valueForKey:@"_networkContext"])
++            [contexts addObject:context];
+     });
+ 
+     for (nw_context_t context in contexts.get()) {
+@@ -2243,6 +2249,10 @@ void NetworkSessionCocoa::setProxyConfigData(const Vector<std::pair<Vector<uint8
+ 
+ void NetworkSessionCocoa::applyProxyConfigurationToSessionConfiguration(NSURLSessionConfiguration *configuration)
+ {
++    // proxyConfigurations n'existe que depuis macOS 14.
++    if (![configuration respondsToSelector:@selector(setProxyConfigurations:)])
++        return;
++
+     if (!m_nwProxyConfigs.isEmpty()) {
+         RetainPtr nwProxyConfigurations = adoptNS([[NSMutableArray alloc] initWithCapacity:m_nwProxyConfigs.size()]);
+         for (auto& proxyConfig : m_nwProxyConfigs)
+diff --git a/Source/WebKit/UIProcess/mac/PageClientImplMac.mm b/Source/WebKit/UIProcess/mac/PageClientImplMac.mm
+index 755012058..ff13e5326 100644
+--- a/Source/WebKit/UIProcess/mac/PageClientImplMac.mm
++++ b/Source/WebKit/UIProcess/mac/PageClientImplMac.mm
+@@ -91,7 +91,7 @@
+ #import <WebCore/WebMediaSessionManager.h>
+ #endif
+ 
+-static NSString * const kAXLoadCompleteNotification = @"AXLoadComplete";
++static NSString * const webKitAXLoadCompleteNotification = @"AXLoadComplete";
+ 
+ @interface NSApplication (WebNSApplicationDetails)
+ - (NSCursor *)_cursorRectCursor;
+@@ -874,7 +874,7 @@ void PageClientImpl::didFinishNavigation(API::Navigation* navigation)
+     if (auto gestureController = m_impl->gestureController())
+         gestureController->didFinishNavigation(navigation);
+ 
+-    NSAccessibilityPostNotification(NSAccessibilityUnignoredAncestor(m_view), kAXLoadCompleteNotification);
++    NSAccessibilityPostNotification(NSAccessibilityUnignoredAncestor(m_view), webKitAXLoadCompleteNotification);
+ }
+ 
+ void PageClientImpl::didFailNavigation(API::Navigation* navigation)
+@@ -882,7 +882,7 @@ void PageClientImpl::didFailNavigation(API::Navigation* navigation)
+     if (auto gestureController = m_impl->gestureController())
+         gestureController->didFailNavigation(navigation);
+ 
+-    NSAccessibilityPostNotification(NSAccessibilityUnignoredAncestor(m_view), kAXLoadCompleteNotification);
++    NSAccessibilityPostNotification(NSAccessibilityUnignoredAncestor(m_view), webKitAXLoadCompleteNotification);
+ }
+ 
+ void PageClientImpl::didSameDocumentNavigationForMainFrame(SameDocumentNavigationType type)
+diff --git a/Source/cmake/WebKitMacros.cmake b/Source/cmake/WebKitMacros.cmake
+index e9ba7f46b..8eb41c41b 100644
+--- a/Source/cmake/WebKitMacros.cmake
++++ b/Source/cmake/WebKitMacros.cmake
+@@ -277,7 +277,7 @@ macro(_WEBKIT_TARGET_LINK_FRAMEWORK _target)
+         get_property(_linked_into GLOBAL PROPERTY ${framework}_LINKED_INTO)
+ 
+         # See if the target is linking a framework that the specified framework is already linked into
+-        if ((NOT _linked_into) OR (${framework} STREQUAL ${_linked_into}) OR (NOT ${_linked_into} IN_LIST ${_target}_FRAMEWORKS))
++        if ((NOT _linked_into) OR ("${framework}" STREQUAL "${_linked_into}") OR (NOT "${_linked_into}" IN_LIST ${_target}_FRAMEWORKS))
+             list(APPEND ${_target}_PRIVATE_LIBRARIES WebKit::${framework})
+ 
+             # The WebKit:: alias targets do not propagate OBJECT libraries so the

@@ -1,0 +1,20 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>kumo.</title>
+<style>
+@font-face { font-family: N; src: url("Newsreader.ttf"); font-weight: 200 800; }
+html { height: 100%; font-size: clamp(15px, 2.4vh, 20px); background: linear-gradient(to bottom, color-mix(in oklab, rgb(var(--teinte)) 16%, var(--fond)), var(--fond) 60%) fixed; }
+body { margin: 0; min-height: 100%; display: grid; place-items: center; color: var(--encre); font: 400 1rem -apple-system, "Hiragino Sans"; -webkit-user-select: none; cursor: default; overflow: hidden; }
+main { display: flex; flex-direction: column; align-items: center; width: min(560px, 88vw); padding-bottom: 5vh; }
+.chat { width: 11.5rem; height: 11.5rem; object-fit: contain; } h1 { font: 450 3.6rem/1 N, "Hiragino Mincho ProN", serif; letter-spacing: -.01em; margin: 2px 0 1.6rem; } h1 i { color: var(--accent); font-style: normal; }
+form { box-sizing: border-box; width: 100%; height: 3.5rem; border-radius: 1.75rem; padding: 0 1.4rem; background: color-mix(in srgb, var(--masse) 66%, var(--fond)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lentille) 50%, var(--masse)); display: flex; align-items: center; gap: .8rem; }
+svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; flex: none; }
+input { flex: 1; min-width: 0; border: 0; background: none; outline: 0; font: inherit; font-size: 1.1rem; color: inherit; caret-color: var(--accent); } input::placeholder { color: var(--encre2); }
+nav { display: flex; gap: .5rem; margin-top: 1.6rem; } nav a { width: 6rem; padding: .6rem 0; display: flex; flex-direction: column; align-items: center; gap: .55rem; color: var(--encre2); text-decoration: none; font: 450 1.05rem/1.2 N, serif; }
+nav b { width: 3.6rem; height: 3.6rem; border-radius: 1.3rem; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--masse) 66%, var(--fond)); } nav img { width: 100%; height: 100%; } nav a:active b { transform: scale(.94); }
+body:has(input:focus) { place-items: start center; } body:has(input:focus) :is(.chat, h1) { display: none; } body:has(input:focus) main { padding-top: 1.2rem; }
+</style>
+<body><main><img class="chat" alt=""><h1>kumo<i>.</i></h1><form><svg viewBox="0 0 24 24"><path d="M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12M15.500 15.500 19 19"/></svg><input placeholder="rechercher" autocomplete="off" spellcheck="false"></form><nav></nav></main>
+<script>
+document.querySelector(".chat").src = "chat-" + (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") + ".png";
+document.querySelector("form").onsubmit = e => { e.preventDefault(); const v = document.querySelector("input").value.trim(); if (v) webkit.messageHandlers.kumo.postMessage(v); };
+fetch("raccourcis.json").then(r => r.json()).then(l => { for (const [nom, url, logo] of l) { const a = document.createElement("a"), b = document.createElement("b"); a.href = url; if (/^data:image/.test(logo)) { const i = new Image(); i.src = logo; b.append(i); } else b.textContent = nom[0]; a.append(b, nom.toLowerCase()); document.querySelector("nav").append(a); } }, () => {});
+</script></html>
