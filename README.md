@@ -14,7 +14,7 @@ un petit navigateur avec un chat sur un nuage
 - **onglets intelligents:** même site côte à côte, en paquet quand ça se serre (ils reviennent toujours à l'ouverture)
 - **emménager:** reprend les connexions, l'historique, les favoris et les mots de passe de Chrome, Brave, Edge ou Vivaldi, rien ne sort du Mac
 - Français, 日本語, English.
--  **allégé:** sans ia bizarre, sans compte, sans pages sponso ni sans télémétrie
+-  **allégé:** sans ia bizarre, sans compte, sans pages sponso ni télémétrie
 
 ![Une page dans Kumo](docs/2-page.jpg)
 ![Les petits réglages](docs/3-reglages.jpg)
@@ -25,7 +25,7 @@ un petit navigateur avec un chat sur un nuage
 dans le Terminal :
 
 ```bash
-curl -fsSL https://github.com/TaoEffects/kumo/releases/download/v0.3.0/installer-kumo.sh | sh
+curl -fsSL https://github.com/TaoEffects/kumo/releases/latest/download/installer-kumo.sh | sh
 ```
 
 l'installateur s'ouvre, il ne reste qu'à choisir : Safari, Firefox ou les deux, les vidéos en MP4/MP3, 10ten, uBlock, le ciel et le chat. Chaque fichier est vérifié avant d'être installé. Le relancer permet d'ajouter ou de retirer un morceau, sans toucher aux onglets ni aux réglages.

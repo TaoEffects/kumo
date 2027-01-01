@@ -114,6 +114,7 @@ static NSURL *adresse(NSString *s) {
 static Carnet *historique, *favoris;
 
 #pragma mark - Un onglet
+@interface Cadre : NSView @property int coins; - (void)peindre; @end
 @class Kumo; static Kumo *K; static NSMutableArray<Kumo *> *fenetres; // K : la fenêtre de devant
 @interface Onglet : NSObject
 @property WKWebView *web; @property NSURL *url; @property NSString *titre; @property NSImage *icone; @property id etat; @property BOOL occupe, arrive; @property double vu;
@@ -150,10 +151,24 @@ static BOOL foncee(NSImage *i) {
 - (void)zoomerTout:(double)z; - (void)loupe:(WKWebView *)w url:(NSURL *)u; @property NSString *emporter; @property (readonly) NSString *bloqueur;
 - (void)extensions:(void (^)(void))suite; - (BOOL)aExtension:(NSString *)n; - (void)bloquer:(NSString *)b; - (void)ouvrirUblock; - (void)basculerDixten; - (void)scripts; - (void)repandre; - (void)accorderDixten; - (void)montrer:(Onglet *)o; @property id cle; @property BOOL replace, transition; @property (weak) Onglet *dernier;
 - (void)recevoir:(id)d de:(WKWebView *)w; - (void)garder; - (void)arrondir:(BOOL)o; - (NSDictionary *)etat; - (void)rouvrir; - (void)dossier; - (void)prendreVideo:(NSString *)format numero:(NSNumber *)numero; - (void)finMenu; - (void)pubs;
-@property BOOL prive, fermee; @property NSMutableArray *depart;
+@property BOOL prive, fermee; @property NSMutableArray *depart; @property Cadre *cadre;
 - (void)batir; - (void)basculer; - (void)regler:(void (^)(void))suite; - (void)installer:(Onglet *)o web:(WKWebView *)w; - (void)icone:(Onglet *)o; - (void)fermer:(Onglet *)o; - (void)ecouter:(WKWebView *)w pour:(Onglet *)o oui:(BOOL)b; - (void)lacher:(Onglet *)o; - (void)reveiller:(Onglet *)o; - (void)detacher:(Onglet *)o x:(double)x y:(double)y; - (void)epingler:(Onglet *)o; - (void)accueillir:(Onglet *)o a:(NSUInteger)i;
 - (void)attraper; - (void)reglage:(NSString *)n valeur:(id)v; - (void)pile:(Onglet *)o; - (void)feux;
 - (void)ouvrir:(NSURL *)u actif:(BOOL)a; - (void)montrer:(Onglet *)o; - (void)fermer:(Onglet *)o; - (void)chercher; - (void)menu:(NSPoint)p; - (void)partager:(NSRect)r; - (void)prendre:(NSInteger)i;
+@end
+
+#pragma mark - Le bord de la page
+// Posé au-dessus de la page et invisible pour le doigt : des coins peints de la couleur de la fenêtre. Découper vraiment la page serait refait à chaque image, trop cher pour un iPad.
+@implementation Cadre
+- (NSView *)hitTest:(NSPoint)p { return nil; }
+- (BOOL)isFlipped { return YES; }
+- (void)setFrame:(NSRect)r { [super setFrame:r]; [self peindre]; }
+- (void)peindre { // coins : 1 haut gauche, 2 haut droit, 4 bas gauche, 8 bas droit
+    self.wantsLayer = YES; [CATransaction begin]; [CATransaction setDisableActions:YES]; self.layer.sublayers = nil; NSColor *f = self.window.backgroundColor ?: couleur(FOND); CGFloat R = 18, L = self.bounds.size.width, H = self.bounds.size.height;
+    NSImage *i = [NSImage imageWithSize:NSMakeSize(R, R) flipped:YES drawingHandler:^BOOL(NSRect r) { NSBezierPath *p = [NSBezierPath bezierPathWithRect:r]; [p appendBezierPathWithOvalInRect:NSMakeRect(0, 0, 2 * R, 2 * R)]; p.windingRule = NSWindingRuleEvenOdd; [[NSBezierPath bezierPathWithRect:r] addClip]; [f setFill]; [p fill]; return YES; }];
+    id c = [i layerContentsForContentsScale:2]; for (int k = 0; k < 4; k++) if (self.coins & 1 << k) { CALayer *x = [CALayer layer]; x.contents = c; x.contentsScale = 2; x.bounds = CGRectMake(0, 0, R, R); x.position = CGPointMake(k & 1 ? L - R / 2 : R / 2, k & 2 ? H - R / 2 : R / 2); x.transform = CATransform3DMakeScale(k & 1 ? -1 : 1, k & 2 ? -1 : 1, 1); [self.layer addSublayer:x]; }
+    [CATransaction commit];
+}
 @end
 
 #pragma mark - La barre : tout en calques, aucune vue par bouton
@@ -177,7 +192,7 @@ static BOOL foncee(NSImage *i) {
 - (void)habiller {
     [CATransaction begin]; [CATransaction setDisableActions:YES];
     NSColor *barre = melange(couleur(MASSE), couleur(FOND), .18), *bulle = melange(couleur(LENTILLE), couleur(MASSE), .2);
-    self.window.backgroundColor = melange(couleur(FOND), couleur(TEINTE), .22); self.layer.backgroundColor = self.window.backgroundColor.CGColor;
+    self.window.backgroundColor = melange(couleur(FOND), couleur(TEINTE), .22); self.layer.backgroundColor = self.window.backgroundColor.CGColor; for (Kumo *k in fenetres) if (k.barre == self) [k.cadre peindre];
     _verre.backgroundColor = barre.CGColor; _verre.borderColor = melange(barre, NSColor.whiteColor, sombre() ? .14 : .5).CGColor;
     _lumiere.colors = @[ (id)[NSColor colorWithWhite:1 alpha:sombre() ? .09 : .35].CGColor, (id)[NSColor colorWithWhite:1 alpha:0].CGColor ]; _lumiere.locations = @[ @0, @.6 ];
     _bulle.backgroundColor = bulle.CGColor;
@@ -320,10 +335,14 @@ static BOOL foncee(NSImage *i) {
         return;
     }
     if (_glisse) { _glisse = NO; _pris.posee = YES; _pris = nil; [self ranger:YES]; return; }
-    if (_pris && _pris == K.actuel) { CGFloat x = p.x - _bande.frame.origin.x + _decale - _pris.x; if (x > _pris.large - (doigt ? 42 : 36)) [K fermer:_pris]; else if (!_appuye) [K chercher]; }
+    // Un onglet qu'on vient d'ouvrir ne se ferme pas du même geste : sa croix apparaît sous le doigt.
+    if (_pris && _pris == K.actuel && !_appuye) { CGFloat x = p.x - _bande.frame.origin.x + _decale - _pris.x; if (x > _pris.large - (doigt ? 42 : 36)) [K fermer:_pris]; else [K chercher]; }
     _pris = nil;
 }
-- (void)scrollWheel:(NSEvent *)e { CGFloat d = fabs(e.scrollingDeltaX) > fabs(e.scrollingDeltaY) ? e.scrollingDeltaX : e.scrollingDeltaY; _decale = MAX(0, MIN(_decale - d, _total - _bande.frame.size.width)); [self ranger:NO]; }
+// Au doigt, un geste vertical parti de la barre fait défiler la page : la page garde le geste jusqu'au bout, élan compris.
+- (void)scrollWheel:(NSEvent *)e {
+    static BOOL page; if (e.phase & (NSEventPhaseBegan | NSEventPhaseMayBegin) || (e.phase == NSEventPhaseNone && e.momentumPhase == NSEventPhaseNone)) page = NO; if (doigt && !page && fabs(e.scrollingDeltaY) > fabs(e.scrollingDeltaX)) page = YES; if (doigt && page) return [K.actuel.web scrollWheel:e];
+    CGFloat d = fabs(e.scrollingDeltaX) > fabs(e.scrollingDeltaY) ? e.scrollingDeltaX : e.scrollingDeltaY; _decale = MAX(0, MIN(_decale - d, _total - _bande.frame.size.width)); [self ranger:NO]; }
 @end
 
 #pragma mark - Le menu de Kumo
@@ -392,6 +411,12 @@ static BOOL foncee(NSImage *i) {
     CTFontManagerRegisterFontsForURL((__bridge CFURLRef)[NSURL fileURLWithPath:[coin() stringByAppendingPathComponent:@"pages/Newsreader.ttf"]], kCTFontManagerScopeProcess, NULL);
     historique = [[Carnet alloc] initAvec:@"historique"]; favoris = [[Carnet alloc] initAvec:@"favoris"];
     fenetres = [NSMutableArray new]; [self batir];
+    // Les boutons « retour » et « suivant » de la souris : WebKit les donnerait à la page, qui n'en fait rien. Certaines souris envoient plutôt un balayage.
+    [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskOtherMouseDown | NSEventMaskOtherMouseUp | NSEventMaskSwipe handler:^NSEvent *(NSEvent *e) {
+        NSUInteger i = e.window ? [fenetres indexOfObjectPassingTest:^BOOL(Kumo *k, NSUInteger n, BOOL *f) { return k.fenetre == e.window; }] : NSNotFound; if (i == NSNotFound) return e; Kumo *k = fenetres[i];
+        if (e.type == NSEventTypeSwipe) { if (!e.deltaX) return e; e.deltaX > 0 ? [k reculer] : [k avancer]; return nil; }
+        if (e.buttonNumber != 3 && e.buttonNumber != 4) return e; if (e.type == NSEventTypeOtherMouseUp) e.buttonNumber == 3 ? [k reculer] : [k avancer]; return nil;
+    }];
     dispatch_source_t s = dispatch_source_create(DISPATCH_SOURCE_TYPE_MEMORYPRESSURE, 0, DISPATCH_MEMORYPRESSURE_WARN | DISPATCH_MEMORYPRESSURE_CRITICAL, dispatch_get_main_queue());
     dispatch_source_set_event_handler(s, ^{ (void)s; for (Kumo *k in fenetres) [k endormir:1]; }); dispatch_resume(s);
     // Les règles d'abord : rien ne se charge sans blocage. Déjà compilées, elles arrivent en un instant.
@@ -404,10 +429,14 @@ static BOOL foncee(NSImage *i) {
         if ([a containsObject:@"--page"]) { // --page adresse code secondes : ouvre, exécute, photographie la fenêtre, dit le titre et où vont les fenêtres ouvertes
             mesure = YES; NSUInteger q = [a indexOfObject:@"--page"]; if (a.count < q + 4) exit(2); [self ouvrir:[NSURL URLWithString:a[q + 1]] actif:YES]; Onglet *o = self.actuel;
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 6 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [o.web evaluateJavaScript:a[q + 2] completionHandler:^(id r, NSError *e) { printf("fait : %s\n", [[r ?: e description] UTF8String]); fflush(stdout); }]; });
+            if (doigt && NSProcessInfo.processInfo.environment[@"KUMO_TOUCHER"]) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ // un doigt au bout droit d'un autre onglet : il s'ouvre et reste ; un deuxième toucher sur sa croix le ferme
+                [self ouvrir:[NSURL URLWithString:@"https://example.org/"] actif:NO]; [self.barre ranger:NO]; void (^toucher)(Onglet *) = ^(Onglet *t) { NSPoint p = [self.barre convertPoint:NSMakePoint(CGRectGetMinX(t.boite.superlayer.frame) + CGRectGetMaxX(t.boite.frame) - 12, M + HB / 2) toView:nil]; for (int k = 0; k < 2; k++) { NSEvent *e = [NSEvent mouseEventWithType:k ? NSEventTypeLeftMouseUp : NSEventTypeLeftMouseDown location:p modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:self.fenetre.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]; k ? [self.barre mouseUp:e] : [self.barre mouseDown:e]; } };
+                Onglet *t = self.onglets.lastObject; for (int k = 0; k < 2; k++) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (1 + k) * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ toucher(t); printf("toucher %d : %lu onglets, ouvert %d\n", k + 1, self.onglets.count, self.actuel == t); fflush(stdout); }); });
+            if (NSProcessInfo.processInfo.environment[@"KUMO_FAUX_PLEIN"]) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self arrondir:NO]; }); // le dessin du plein écran, sans prendre l'écran
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (6 + [a[q + 3] intValue]) * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self photoVers:@"page.png"]; printf("titre : %s, %lu onglets, zoom %.2f\n", o.web.title.UTF8String, self.onglets.count, o.web.pageZoom); fflush(stdout); dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 2 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self.cle finir:@{ @"erreur": @"annule" }]; exit(0); }); }); return; }
         if (([a containsObject:@"--gestes"] || [a containsObject:@"--fenetres"]) && [NSBundle.mainBundle.bundleIdentifier isEqual:@"local.kumo.browser"]) { printf("non : cet essai change des réglages, pas sur le vrai Kumo\n"); exit(1); }
         if ([a containsObject:@"--fenetres"]) return [self essaiFenetres];
-        if ([a containsObject:@"--gestes"]) { mesure = YES; [self.fenetre setContentSize:NSMakeSize(1180, 760)]; for (NSString *u in @[ ACCUEIL, @"https://fr.wikipedia.org/wiki/Nuage", @"https://example.com/" ]) [self ouvrir:[NSURL URLWithString:u] actif:[u isEqual:ACCUEIL]]; [historique noter:@"https://example.com/page" titre:@"Exemple"]; NSString *j = [NSString stringWithContentsOfFile:a[[a indexOfObject:@"--gestes"] + 1] encoding:NSUTF8StringEncoding error:nil];
+        if ([a containsObject:@"--gestes"]) { mesure = YES; self.fenetre.level = NSFloatingWindowLevel; [self.fenetre setContentSize:NSMakeSize(1180, 760)]; for (NSString *u in @[ ACCUEIL, @"https://fr.wikipedia.org/wiki/Nuage", @"https://example.com/" ]) [self ouvrir:[NSURL URLWithString:u] actif:[u isEqual:ACCUEIL]]; [historique noter:@"https://example.com/page" titre:@"Exemple"]; NSString *j = [NSString stringWithContentsOfFile:a[[a indexOfObject:@"--gestes"] + 1] encoding:NSUTF8StringEncoding error:nil];
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [BW.vue callAsyncJavaScript:j arguments:@{} inFrame:nil inContentWorld:WKContentWorld.pageWorld completionHandler:^(id r, NSError *e) { printf("%s\n", [[r ?: e.userInfo description] UTF8String]); fflush(stdout); [self photoVers:@"gestes.png"]; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, NSEC_PER_SEC), dispatch_get_main_queue(), ^{ exit(0); }); }]; }); return; }
         if ([a containsObject:@"--interface"]) { mesure = YES; return [self essaiInterface]; }
         if ([a containsObject:@"--pubs"]) { mesure = YES; return [self essaiPubs]; }
@@ -419,7 +448,7 @@ static BOOL foncee(NSImage *i) {
         if ([a containsObject:@"--demo"]) { mesure = YES; return [self demo]; }
         if (i != NSNotFound) { mesure = YES; [self mesurer:[a subarrayWithRange:NSMakeRange(i + 1, a.count - i - 1)].mutableCopy]; return; }
         NSArray *l = [NSUserDefaults.standardUserDefaults arrayForKey:@"session"]; NSUInteger k = [NSUserDefaults.standardUserDefaults integerForKey:@"actuel"];
-        NSArray *autres = doigt ? nil : [NSUserDefaults.standardUserDefaults arrayForKey:@"autres"]; [self remplir:l actuel:k]; for (NSDictionary *x in autres) [self fenetre:NO puis:^(Kumo *n) { [n remplir:x[@"onglets"] actuel:[x[@"actuel"] unsignedIntegerValue]]; }];
+        NSArray *autres = doigt ? nil : [NSUserDefaults.standardUserDefaults arrayForKey:@"autres"]; [self remplir:l actuel:k]; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self surveillerDefaut]; }); for (NSDictionary *x in autres) [self fenetre:NO puis:^(Kumo *n) { [n remplir:x[@"onglets"] actuel:[x[@"actuel"] unsignedIntegerValue]]; }];
         if (NSProcessInfo.processInfo.environment[@"KUMO_ESSAI_BASCULE"]) dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 4 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [self basculer]; });
     }]; }]; }];
 }
@@ -432,7 +461,7 @@ static BOOL foncee(NSImage *i) {
     NSView *v = f.contentView; v.wantsLayer = YES; NSRect r = v.bounds;
     self.dessins = fenetres.firstObject.dessins ?: [NSCache new]; self.barre = (Barre *)[[doigt ? Barre.class : BarreWeb.class alloc] initWithFrame:NSMakeRect(0, r.size.height - HB - 2 * M, r.size.width, HB + 2 * M)]; self.barre.autoresizingMask = NSViewWidthSizable | NSViewMinYMargin; if (!doigt) ((BarreWeb *)self.barre).k = self;
     self.page = [[NSView alloc] initWithFrame:doigt ? NSMakeRect(0, 0, r.size.width, r.size.height - HB - 2 * M) : NSMakeRect(M, M, r.size.width - 2 * M, r.size.height - HB - 3 * M)]; self.page.autoresizingMask = NSViewWidthSizable | NSViewHeightSizable; self.page.wantsLayer = YES; if (!doigt) [self arrondir:YES];
-    [v addSubview:self.page]; [v addSubview:self.barre]; [self menus];
+    self.cadre = [Cadre new]; [v addSubview:self.page]; [v addSubview:self.cadre]; [v addSubview:self.barre]; if (doigt) [self arrondir:YES]; [self menus];
     WKWebViewConfiguration *c = self.conf = [WKWebViewConfiguration new]; c.applicationNameForUserAgent = [NSString stringWithFormat:@"Version/%@ Safari/605.1.15", (doigt ? nil : [NSBundle bundleWithPath:@"/Applications/Safari.app"].infoDictionary[@"CFBundleShortVersionString"]) ?: @"17.6"]; c.mediaTypesRequiringUserActionForPlayback = WKAudiovisualMediaTypeNone;
     if ([NSProcessInfo.processInfo.arguments filteredArrayUsingPredicate:[NSPredicate predicateWithFormat:@"SELF BEGINSWITH '--'"]].count) c.websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore; // essais : aucune trace
     static WKWebsiteDataStore *__weak secret; if (self.prive) { WKWebsiteDataStore *m = secret ?: WKWebsiteDataStore.nonPersistentDataStore; secret = m; c.websiteDataStore = m; } // privé : en mémoire, commun aux fenêtres privées, et oublié avec la dernière
@@ -526,7 +555,7 @@ static BOOL foncee(NSImage *i) {
     if (self.actuel == o) { self.actuel = nil; [self montrer:self.onglets[MIN(i, self.onglets.count - 1)]]; } [self lacher:o]; [self.barre ranger:YES]; [self garder];
 }
 #pragma mark Recherche
-- (CGFloat)largeurChamp { NSString *t = self.champ.stringValue.length ? self.champ.stringValue : self.champ.placeholderString; CGFloat w = ceil([t sizeWithAttributes:@{ NSFontAttributeName: self.champ.font }].width) + 62; return MIN(MAX(w, MAX(300, self.actuel.large)), MIN(600, self.fenetre.contentView.bounds.size.width - 40)); }
+- (CGFloat)largeurChamp { NSString *t = self.champ.stringValue.length ? self.champ.stringValue : self.champ.placeholderString; CGFloat w = ceil([t sizeWithAttributes:@{ NSFontAttributeName: self.champ.font }].width) + 46; return MIN(MAX(w, 160), MIN(600, self.fenetre.contentView.bounds.size.width - 40)); }
 - (void)etirer:(NSRect)de { // l'état final tout de suite, l'élan par-dessus
     NSView *f = self.fondChamp; CGFloat L = [self largeurChamp], T = self.fenetre.contentView.bounds.size.width, x = MAX(20, MIN(de.origin.x, T - L - 20)); NSRect r = f.frame; r.origin.x = x; r.size.width = L; f.frame = r; NSRect c = self.champ.frame; c.size.width = L - 40; self.champ.frame = c;
     if (fabs(de.size.width - L) < 1 && fabs(de.origin.x - x) < 1) return; depuis(f.layer, @"bounds.size.width", @(de.size.width), .34, 0); depuis(f.layer, @"position.x", @(f.layer.position.x + de.origin.x - x), .34, 0);
@@ -596,7 +625,7 @@ static BOOL foncee(NSImage *i) {
     if ([corps isKindOfClass:NSDictionary.class]) { NSDictionary *d = corps; if ([d[@"enlever"] isKindOfClass:NSString.class]) { BOOL f = [d[@"de"] isEqual:@"favoris"]; [f ? favoris : historique enlever:d[@"enlever"]]; [Carnet oublier:d[@"enlever"] de:f ? @"favoris" : @"historique"]; }
         if (d[@"vider"]) { [historique.l removeAllObjects]; [historique ecrire]; [Carnet oublier:nil de:nil]; }
         if ([d[@"reglage"] isKindOfClass:NSString.class]) [self reglage:d[@"reglage"] valeur:d[@"valeur"]];
-        if ([d[@"faire"] isKindOfClass:NSString.class]) { NSDictionary *F = @{ @"historique": @"voirHistorique", @"favoris": @"voirFavoris", @"telechargements": @"dossier", @"motsdepasse": @"motsApple", @"dixten": @"basculerDixten", @"motsApple": @"motsApple", @"quitter": @"quitter", @"fermerFenetre": @"fermerFenetre", @"partager": @"partagerPage", @"viderHistorique": @"viderHistorique", @"reculer": @"reculer", @"avancer": @"avancer", @"recharger": @"recharger", @"rechargerTout": @"rechargerTout", @"arreter": @"arreter", @"nouveau": @"nouveau", @"reduire": @"reduire", @"pleinEcran": @"pleinEcran", @"zoomer": @"zoomer", @"ouvrirUblock": @"ouvrirUblock", @"traduire": @"traduire", @"emmenager": @"emmenager" }; if (F[d[@"faire"]]) [self performSelector:NSSelectorFromString(F[d[@"faire"]])]; }
+        if ([d[@"faire"] isKindOfClass:NSString.class]) { NSDictionary *F = @{ @"historique": @"voirHistorique", @"favoris": @"voirFavoris", @"telechargements": @"dossier", @"motsdepasse": @"motsApple", @"dixten": @"basculerDixten", @"motsApple": @"motsApple", @"quitter": @"quitter", @"fermerFenetre": @"fermerFenetre", @"partager": @"partagerPage", @"viderHistorique": @"viderHistorique", @"reculer": @"reculer", @"avancer": @"avancer", @"recharger": @"recharger", @"rechargerTout": @"rechargerTout", @"arreter": @"arreter", @"nouveau": @"nouveau", @"reduire": @"reduire", @"pleinEcran": @"pleinEcran", @"zoomer": @"zoomer", @"ouvrirUblock": @"ouvrirUblock", @"traduire": @"traduire", @"emmenager": @"emmenager", @"defaut": @"mettreParDefaut" }; if (F[d[@"faire"]]) [self performSelector:NSSelectorFromString(F[d[@"faire"]])]; }
         if ([d[@"theme"] isKindOfClass:NSString.class] && THEMES[d[@"theme"]]) [self theme:d[@"theme"]]; if (d[@"pubs"]) [self pubs]; if (!doigt && [d[@"bloquer"] isKindOfClass:NSString.class]) [self bloquer:d[@"bloquer"]]; if (d[@"moteur"]) [self changerMoteur];
         if (!doigt) { [self demandes:d]; if ([d[@"aller"] isKindOfClass:NSString.class] && [d[@"ou"] isEqual:@"page"] && [d[@"aller"] hasPrefix:@"kumo://pages/"]) return [self page:d[@"aller"]]; if ([d[@"aller"] isKindOfClass:NSString.class] && [d[@"ou"] isEqual:@"neuf"]) { NSURL *u = adresse(d[@"aller"]); if (u) [self ouvrir:u actif:YES]; return; } }
         if (!d[@"aller"]) return; }
@@ -779,7 +808,7 @@ static BOOL secrete(Onglet *o) { return chezQui(o).prive; }
     [self mode]; [self icones];
 }
 - (NSDictionary *)etat { NSUserDefaults *u = NSUserDefaults.standardUserDefaults; NSString *(^t)(NSString *) = ^(NSString *k) { return [u stringForKey:k] ?: @"auto"; };
-    return @{ @"theme": theme(), @"mode": t(@"mode"), @"chat": t(@"chat"), @"chatIci": chat(), @"langue": langue(), @"minuscules": oui(@"minuscules") ? @YES : @NO, @"rangement": oui(@"rangement") ? @YES : @NO, @"plusSuit": oui(@"plusSuit") ? @YES : @NO, @"plume": oui(@"plume") ? @YES : @NO, @"transparence": oui(@"transparence") ? @YES : @NO, @"pubs": oui(@"avecPubs") ? @NO : @YES, @"dixten": oui(@"dixten") ? @YES : @NO, @"aDixten": [self aExtension:@"10ten"] ? @YES : @NO, @"autre": [self autre] ? @YES : @NO, @"doigt": doigt ? @YES : @NO, @"outils": [self outils] ? @YES : @NO, @"bloqueur": self.bloqueur, @"traduit": !doigt && [NSClassFromString(@"Traducteur") possible] ? @YES : @NO, @"prive": self.prive ? @YES : @NO, @"aUblock": [self aExtension:@"ubol"] ? @YES : @NO, @"mots": mots() ?: @{} }; }
+    return @{ @"theme": theme(), @"mode": t(@"mode"), @"chat": t(@"chat"), @"chatIci": chat(), @"langue": langue(), @"minuscules": oui(@"minuscules") ? @YES : @NO, @"rangement": oui(@"rangement") ? @YES : @NO, @"plusSuit": oui(@"plusSuit") ? @YES : @NO, @"plume": oui(@"plume") ? @YES : @NO, @"transparence": oui(@"transparence") ? @YES : @NO, @"pubs": oui(@"avecPubs") ? @NO : @YES, @"dixten": oui(@"dixten") ? @YES : @NO, @"aDixten": [self aExtension:@"10ten"] ? @YES : @NO, @"autre": [self autre] ? @YES : @NO, @"doigt": doigt ? @YES : @NO, @"defaut": [self parDefaut] ? @YES : @NO, @"outils": [self outils] ? @YES : @NO, @"bloqueur": self.bloqueur, @"traduit": !doigt && [NSClassFromString(@"Traducteur") possible] ? @YES : @NO, @"prive": self.prive ? @YES : @NO, @"aUblock": [self aExtension:@"ubol"] ? @YES : @NO, @"mots": mots() ?: @{} }; }
 - (void)motsApple { NSURL *u = [NSWorkspace.sharedWorkspace URLForApplicationWithBundleIdentifier:@"com.apple.Passwords"]; if (u) [NSWorkspace.sharedWorkspace openApplicationAtURL:u configuration:NSWorkspaceOpenConfiguration.configuration completionHandler:nil]; else [NSWorkspace.sharedWorkspace openURL:[NSURL URLWithString:@"x-apple.systempreferences:com.apple.Passwords"]]; }
 #pragma mark Onglets en paquet
 - (void)pile:(Onglet *)chef {
@@ -787,7 +816,7 @@ static BOOL secrete(Onglet *o) { return chezQui(o).prive; }
     NSRect b = [self.barre convertRect:NSRectFromCGRect(chef.boite.frame) toView:nil]; [m popUpMenuPositioningItem:nil atLocation:NSMakePoint(self.barre.layer.sublayers[2].frame.origin.x + chef.boite.frame.origin.x, M + HB + 4) inView:self.barre]; (void)b;
 }
 - (void)choisirPile:(NSMenuItem *)i { [self montrer:i.representedObject]; }
-#pragma mark Trucs attrapés
+#pragma mark Téléchargements
 - (void)attraper {
     if (BW) return [BW appeler:@"ouvrirAttraper"];
     if (self.carte) return [self finMenu]; self.neuf = NO; [self.barre activite]; NSMutableArray *l = [NSMutableArray new]; NSString *fleche = @"M12 5v10M8 11.500l4 4 4-4M6 19.500h12";
@@ -824,9 +853,12 @@ static BOOL secrete(Onglet *o) { return chezQui(o).prive; }
 - (NSArray *)tabsForWebExtensionContext:(id)c { return self.onglets.copy; } - (id)activeTabForWebExtensionContext:(id)c { return self.actuel; } - (CGRect)frameForWebExtensionContext:(id)c { return self.fenetre.frame; } - (BOOL)isPrivateForWebExtensionContext:(id)c { return self.prive; }
 - (NSArray *)webExtensionController:(id)c openWindowsForExtensionContext:(id)k { return fenetres.copy; } - (id)webExtensionController:(id)c focusedWindowForExtensionContext:(id)k { return K; }
 #pragma mark Fenêtre
+// Plein écran : la page touche les bords, et seul le haut reste arrondi, sous la barre.
 - (void)arrondir:(BOOL)o {
-    if (doigt) return; NSRect r = self.fenetre.contentView.bounds; [CATransaction begin]; [CATransaction setDisableActions:YES]; BOOL dessous = oui(@"transparence") && self.actuel.hote; self.page.frame = dessous ? NSMakeRect(0, self.bas, r.size.width, r.size.height - self.bas) : o ? NSMakeRect(M, M + self.bas, r.size.width - 2 * M, r.size.height - HB - 3 * M - self.bas) : NSMakeRect(0, self.bas, r.size.width, r.size.height - HB - 2 * M - self.bas);
-    self.page.layer.cornerRadius = dessous ? 0 : o ? 18 : 14; self.page.layer.maskedCorners = o ? 15 : kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner; self.page.layer.cornerCurve = o ? kCACornerCurveContinuous : kCACornerCurveCircular; self.page.layer.masksToBounds = YES; [CATransaction commit]; [BW placer]; [self encadrer];
+    BOOL film = self.actuel.web && [self.actuel.web respondsToSelector:@selector(fullscreenState)] && [[self.actuel.web valueForKey:@"fullscreenState"] intValue] != 0;
+    if (doigt) { NSRect t = self.fenetre.contentView.bounds; self.page.frame = o ? NSMakeRect(M, M, t.size.width - 2 * M, t.size.height - HB - 3 * M) : NSMakeRect(0, 0, t.size.width, t.size.height - HB - 2 * M); self.cadre.coins = film ? 0 : o ? 15 : 3; self.cadre.frame = self.page.frame; return; }
+    NSRect r = self.fenetre.contentView.bounds; [CATransaction begin]; [CATransaction setDisableActions:YES]; BOOL dessous = oui(@"transparence") && self.actuel.hote; self.page.frame = dessous ? NSMakeRect(0, self.bas, r.size.width, r.size.height - self.bas) : o ? NSMakeRect(M, M + self.bas, r.size.width - 2 * M, r.size.height - HB - 3 * M - self.bas) : NSMakeRect(0, self.bas, r.size.width, r.size.height - HB - 2 * M - self.bas);
+    self.page.layer.cornerRadius = dessous ? 0 : o ? 18 : 14; self.page.layer.maskedCorners = 15; self.page.layer.cornerCurve = o ? kCACornerCurveContinuous : kCACornerCurveCircular;  self.page.layer.masksToBounds = YES; [CATransaction commit]; [BW placer]; [self encadrer];
 }
 // Les vrais boutons de la fenêtre, centrés dans la barre.
 - (void)feux {
@@ -837,15 +869,28 @@ static BOOL secrete(Onglet *o) { return chezQui(o).prive; }
 - (void)surveillerFeux { NSView *t = [self.fenetre standardWindowButton:NSWindowCloseButton].superview; for (NSView *v in @[ t, t.superview, [self.fenetre standardWindowButton:NSWindowCloseButton] ]) { v.postsFrameChangedNotifications = YES; [NSNotificationCenter.defaultCenter removeObserver:self name:NSViewFrameDidChangeNotification object:v]; [NSNotificationCenter.defaultCenter addObserver:self selector:@selector(feuxBouges:) name:NSViewFrameDidChangeNotification object:v]; } }
 - (void)feuxBouges:(NSNotification *)n { if (self.replace || self.transition) return; [NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(feux) object:nil]; [self performSelector:@selector(feux) withObject:nil afterDelay:0]; }
 - (void)windowWillEnterFullScreen:(NSNotification *)n { self.transition = YES; } - (void)windowWillExitFullScreen:(NSNotification *)n { self.transition = YES; }
-- (void)windowDidResize:(NSNotification *)n { [self feux]; if (!doigt) [self arrondir:!(self.fenetre.styleMask & NSWindowStyleMaskFullScreen)]; } - (void)windowDidBecomeKey:(NSNotification *)n { K = self; [self feux]; if (@available(macOS 15.4, *)) if (ctl) [ctl didFocusWindow:(id)self]; }
+- (void)windowDidResize:(NSNotification *)n { [self feux]; [self arrondir:!(self.fenetre.styleMask & NSWindowStyleMaskFullScreen)]; } - (void)windowDidBecomeKey:(NSNotification *)n { K = self; [self feux]; if (@available(macOS 15.4, *)) if (ctl) [ctl didFocusWindow:(id)self]; }
 - (void)windowWillClose:(NSNotification *)n { if (doigt || fenetres.count < 2) return; self.fermee = YES; [fenetres removeObject:self]; if (@available(macOS 15.4, *)) [ctl didCloseWindow:(id)self]; for (Onglet *o in self.onglets) [self lacher:o]; [self.onglets removeAllObjects]; BarreWeb *b = (BarreWeb *)self.barre; [b.vue.configuration.userContentController removeAllScriptMessageHandlers]; [b removeFromSuperview]; if (K == self) K = fenetres.lastObject; [K garder]; for (Kumo *k in fenetres) [k.barre ranger:NO]; [reserve addObject:self]; /* l'app s'appuie encore sur la première */ }
-- (void)windowDidEnterFullScreen:(NSNotification *)n { self.transition = NO; [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"plein"]; if (!doigt) { [self arrondir:NO]; [self.barre ranger:NO]; } } - (void)windowDidExitFullScreen:(NSNotification *)n { self.transition = NO; if (!doigt) { [self surveillerFeux]; [self feux]; [self performSelector:@selector(feux) withObject:nil afterDelay:.05]; [self performSelector:@selector(feux) withObject:nil afterDelay:.4]; } if (!_sort) [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"plein"]; if (doigt) for (int b = 0; b < 3; b++) [self.fenetre standardWindowButton:b].hidden = YES; else { [self arrondir:YES]; [self.barre ranger:NO]; } if (_sort) [NSApp replyToApplicationShouldTerminate:YES]; }
+- (void)windowDidEnterFullScreen:(NSNotification *)n { self.transition = NO; [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"plein"]; [self arrondir:NO]; if (!doigt) [self.barre ranger:NO]; } - (void)windowDidExitFullScreen:(NSNotification *)n { self.transition = NO; if (!doigt) { [self surveillerFeux]; [self feux]; [self performSelector:@selector(feux) withObject:nil afterDelay:.05]; [self performSelector:@selector(feux) withObject:nil afterDelay:.4]; } if (!_sort) [NSUserDefaults.standardUserDefaults setBool:NO forKey:@"plein"]; if (doigt) for (int b = 0; b < 3; b++) [self.fenetre standardWindowButton:b].hidden = YES; else { [self arrondir:YES]; [self.barre ranger:NO]; } if (_sort) [NSApp replyToApplicationShouldTerminate:YES]; }
 static BOOL _sort; static NSMutableArray *reserve;
 // Sortir du plein écran avant de quitter : sinon macOS garde un bureau fantôme.
 - (void)applicationWillTerminate:(NSNotification *)n { for (NSDictionary *x in self.prises) if (x[@"tache"]) [(NSTask *)x[@"tache"] terminate]; } // rien ne continue dans son dos
 - (NSApplicationTerminateReply)applicationShouldTerminate:(NSApplication *)a { [self garder]; [historique poser]; [favoris poser]; Kumo *p = nil; for (Kumo *k in fenetres) if (k.fenetre.styleMask & NSWindowStyleMaskFullScreen) p = k; if (_sort || !p) return NSTerminateNow; _sort = YES; [p.fenetre toggleFullScreen:nil]; dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC), dispatch_get_main_queue(), ^{ [a replyToApplicationShouldTerminate:YES]; }); return NSTerminateLater; }
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a { return YES; }
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)a hasVisibleWindows:(BOOL)v { [K.fenetre makeKeyAndOrderFront:nil]; return YES; }
+// Le navigateur par défaut : macOS pose lui-même la question, Kumo ne fait que la demander.
+- (BOOL)parDefaut { NSURL *u = [NSWorkspace.sharedWorkspace URLForApplicationToOpenURL:[NSURL URLWithString:@"https://example.com/"]]; return [[NSBundle bundleWithURL:u].bundleIdentifier isEqual:NSBundle.mainBundle.bundleIdentifier]; }
+- (void)mettreParDefaut {
+    if (essai()) return; NSURL *moi = NSBundle.mainBundle.bundleURL; NSWorkspace *w = NSWorkspace.sharedWorkspace; void (^fin)(NSError *) = ^(NSError *e) { dispatch_async(dispatch_get_main_queue(), ^{ if (e) NSLog(@"kumo : par défaut, %@", e); if ([self parDefaut]) [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"parDefaut"]; [self direDefaut]; }); };
+    if (@available(macOS 12.0, *)) [w setDefaultApplicationAtURL:moi toOpenURLsWithScheme:@"http" completionHandler:^(NSError *e) { if (e) return fin(e); [w setDefaultApplicationAtURL:moi toOpenURLsWithScheme:@"https" completionHandler:fin]; }];
+}
+- (void)direDefaut { NSString *j = [NSString stringWithFormat:@"globalThis.K&&(K.defaut=%@,dispatchEvent(new Event('kumo-defaut')))", [self parDefaut] ? @"true" : @"false"]; for (Kumo *k in fenetres) for (Onglet *o in k.onglets) if ([o.url.absoluteString hasPrefix:@"kumo://pages/reglages"]) [o.web evaluateJavaScript:j completionHandler:nil]; }
+- (void)applicationDidBecomeActive:(NSNotification *)n { [self direDefaut]; }
+// Choisi ici, puis perdu : on le dit une fois, avec la date dans le journal pour comprendre qui l'a changé.
+- (void)surveillerDefaut {
+    NSUserDefaults *u = NSUserDefaults.standardUserDefaults; if (essai() || ![u boolForKey:@"parDefaut"] || [self parDefaut]) return; NSLog(@"kumo : n'est plus le navigateur par défaut"); [u setBool:NO forKey:@"parDefaut"];
+    NSAlert *a = [NSAlert new]; a.messageText = mot(@"defautPerdu"); a.informativeText = mot(@"defautPerduPhrase"); a.icon = portrait(); [a addButtonWithTitle:mot(@"defautMettre")]; [a addButtonWithTitle:mot(@"defautLaisser")]; [a beginSheetModalForWindow:self.fenetre completionHandler:^(NSModalResponse r) { if (r == NSAlertFirstButtonReturn) [self mettreParDefaut]; }];
+}
 - (void)application:(NSApplication *)a openURLs:(NSArray<NSURL *> *)l { for (NSURL *u in l) [K ouvrir:u actif:YES]; [K.fenetre makeKeyAndOrderFront:nil]; }
 #pragma mark Les pubs sont-elles bloquées ? (--pubs)
 - (void)essaiPubs {
@@ -876,8 +921,9 @@ static BOOL _sort; static NSMutableArray *reserve;
 - (void)essaiFenetres {
     void (^dis)(NSString *, BOOL) = ^(NSString *n, BOOL v) { printf("%s %s\n", v ? "ok  " : "RATÉ", n.UTF8String); fflush(stdout); }; __block Kumo *deux, *secret; __block Onglet *w; __block NSUInteger n = 0; NSUInteger H = historique.l.count; double debut = floor(NSDate.date.timeIntervalSince1970); mesure = NO; // l'historique compte aussi, dans un dossier d'essai
     [self ouvrir:[NSURL URLWithString:ACCUEIL] actif:YES]; [self ouvrir:[NSURL URLWithString:@"https://example.com/"] actif:YES]; w = self.actuel; void (^js)(Kumo *, NSString *, void (^)(id)) = ^(Kumo *k, NSString *s, void (^f)(id)) { [((BarreWeb *)k.barre).vue evaluateJavaScript:s completionHandler:^(id r, NSError *e) { f(r ?: e.description); }]; };
+    void (^souris)(int) = ^(int b) { NSRect r = [w.web.window convertRectToScreen:[w.web convertRect:w.web.bounds toView:nil]]; CGPoint q = CGPointMake(NSMidX(r), NSScreen.screens[0].frame.size.height - NSMidY(r)); for (int t = 0; t < 2; t++) { CGEventRef c = CGEventCreateMouseEvent(NULL, t ? kCGEventOtherMouseUp : kCGEventOtherMouseDown, q, (CGMouseButton)b); CGEventSetIntegerValueField(c, kCGMouseEventButtonNumber, b); NSEvent *e = [NSEvent eventWithCGEvent:c]; NSEvent *x = [NSEvent mouseEventWithType:e.type location:[w.web convertPoint:NSMakePoint(50, 50) toView:nil] modifierFlags:0 timestamp:NSProcessInfo.processInfo.systemUptime windowNumber:w.web.window.windowNumber context:nil eventNumber:0 clickCount:1 pressure:1]; CGEventRef y = CGEventCreateCopy(x.CGEvent); CGEventSetIntegerValueField(y, kCGMouseEventButtonNumber, b); [NSApp sendEvent:[NSEvent eventWithCGEvent:y] ?: x]; CFRelease(c); CFRelease(y); } };
     NSArray *E = @[ ^{ NSArray *v = historique.l.firstObject; dis(@"la page visitée est notée", [v[0] isEqual:@"https://example.com/"] && [v[2] doubleValue] >= debut); [w.web evaluateJavaScript:@"window.temoin=42" completionHandler:nil]; [self nouvelleFenetre]; },
-        ^{ deux = fenetres.lastObject; dis(@"deuxième fenêtre", fenetres.count == 2 && deux != self && deux.onglets.count == 1); js(deux, @"gBrowser.tabs.length+' '+gBrowser.selectedTab.label", ^(id r) { dis([NSString stringWithFormat:@"sa barre à elle : %@", r], [r isEqual:@"1 kumo."]); }); js(self, @"gBrowser.tabs.length", ^(id r) { dis(@"la première garde les siens", [r intValue] == 2); }); },
+        ^{ deux = fenetres.lastObject; deux.fenetre.level = NSFloatingWindowLevel; dis(@"deuxième fenêtre", fenetres.count == 2 && deux != self && deux.onglets.count == 1); js(deux, @"gBrowser.tabs.length+' '+gBrowser.selectedTab.label", ^(id r) { dis([NSString stringWithFormat:@"sa barre à elle : %@", r], [r isEqual:@"1 kumo."]); }); js(self, @"gBrowser.tabs.length", ^(id r) { dis(@"la première garde les siens", [r intValue] == 2); }); },
         ^{ NSRect f = self.fenetre.frame; [self detacher:w x:NSMaxX(f) - 60 y:NSScreen.screens[0].frame.size.height - f.origin.y - 20]; },
         ^{ Kumo *t = chezQui(w); dis(@"onglet sorti dans sa fenêtre", fenetres.count == 3 && t != self && t != deux && self.onglets.count == 1); [w.web evaluateJavaScript:@"window.temoin" completionHandler:^(id r, NSError *e) { dis(@"sans se recharger", [r isEqual:@42]); }]; [w.web loadRequest:[NSURLRequest requestWithURL:[NSURL URLWithString:@"https://example.org/"]]]; },
         ^{ Kumo *t = chezQui(w); js(t, @"gBrowser.selectedTab.querySelector('.k-domaine').textContent", ^(id r) { dis([NSString stringWithFormat:@"sa nouvelle barre le suit : %@", r], [r isEqual:@"example.org"]); }); NSRect f = deux.fenetre.frame; [t ouvrir:[NSURL URLWithString:ACCUEIL] actif:NO]; [t detacher:w x:NSMidX(f) y:NSScreen.screens[0].frame.size.height - NSMaxY(f) + 30]; },
@@ -888,6 +934,7 @@ static BOOL _sort; static NSMutableArray *reserve;
         ^{ [secret photoVers:@"privee.png"]; dis(@"rien de noté en privé", historique.l.count == n); [secret garder]; NSArray *s = [NSUserDefaults.standardUserDefaults arrayForKey:@"autres"]; dis(@"session : les fenêtres normales, pas la privée", s.count == fenetres.count - 2 && ![[s description] containsString:@"iana"]); [secret.fenetre performClose:nil]; },
         ^{ dis(@"fermer la privée laisse les autres", ![fenetres containsObject:secret] && fenetres.count >= 2); dis(@"le premier onglet de l'autre est épinglé en mémoire", [[NSUserDefaults.standardUserDefaults arrayForKey:@"autres"].description containsString:@"example.org"]); [self reglage:@"theme" valeur:@"ambre"]; },
         ^{ js(deux, @"getComputedStyle(document.documentElement).getPropertyValue('--k-accent').trim()+K.theme", ^(id r) { dis([NSString stringWithFormat:@"le ciel change partout : %@", r], [r hasSuffix:@"ambre"]); }); [self reglage:@"theme" valeur:@"nuit"]; },
+        ^{ souris(3); }, ^{ dis([NSString stringWithFormat:@"bouton retour de la souris : %@", w.web.URL.host], [w.web.URL.host isEqual:@"example.com"]); souris(4); }, ^{ dis([NSString stringWithFormat:@"bouton suivant de la souris : %@", w.web.URL.host], [w.web.URL.host isEqual:@"example.org"]); },
         ^{ exit(0); } ];
     __block NSUInteger k = 0; [NSTimer scheduledTimerWithTimeInterval:2.6 repeats:YES block:^(NSTimer *t) { if (k < E.count) ((void (^)(void))E[k++])(); }];
 }

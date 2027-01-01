@@ -56,3 +56,10 @@ header > .choix { position: absolute; right: 0; top: 50%; translate: 0 -50%; mar
 .choix.moteur { margin: 0; width: 9.6rem; flex: none; }
 section.large:has(.moteur) { gap: 1.1rem; & > .liens > button { padding: 0 .58rem; } }
 .ligne > .choix.moteur { width: auto; padding: .2rem; & > button { padding: 0 .9rem; height: 1.8rem; } }
+
+/* Le navigateur par défaut, en haut à gauche, en face de la langue. */
+header > .defaut { position: absolute; left: 0; top: 50%; translate: 0 -50%; height: 2.7rem; padding: 0 1.15rem; border-radius: 1.35rem; display: flex; align-items: center; gap: .6rem; background: var(--k-accent); color: var(--k-fond); font-weight: 500; white-space: nowrap; transition: filter .2s, scale .35s var(--doux);
+  &:hover { filter: brightness(1.07); } &:active { scale: .97; }
+  &[aria-pressed="true"] { background: rgb(from var(--k-encre) r g b / .06); color: var(--k-encre2); font-weight: 400; filter: none; scale: none;
+    &::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: var(--k-accent); } } }
+@media (width < 860px) { header > .defaut { position: static; translate: none; } }

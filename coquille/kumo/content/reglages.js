@@ -47,6 +47,13 @@ function langues() {
     el("button", { lang: code, "aria-pressed": langue() == code, onclick: () => { const v = dispo.find(l => l.startsWith(code)); if (v) Services.locale.requestedLocales = [v]; } }, nom)));
 }
 
+// Kumo ouvre-t-il les liens des autres apps ? macOS pose la question, la page montre la réponse.
+const COQUE = window.kumoSafari ? null : Cc["@mozilla.org/browser/shell-service;1"]?.getService(Ci.nsIShellService);
+const estDefaut = () => { try { return window.kumoSafari ? !!K.defaut : !!COQUE?.isDefaultBrowser(false, true); } catch { return false; } };
+function defaut() {
+  const oui = estDefaut();
+  return el("button", { class: "defaut", "aria-pressed": oui, ...(oui ? { disabled: "" } : {}), onclick: () => { if (window.kumoSafari) dire({ faire: "defaut" }); else try { COQUE.setDefaultBrowser(false); } catch {} } }, mot(oui ? "defaut" : "defautMettre"));
+}
 function dessiner() {
   rang = 0;
   const id = Kumo.chat(), sombre = matchMedia("(prefers-color-scheme: dark)").matches, dixten = Kumo.dixten(fenetre);
@@ -55,7 +62,7 @@ function dessiner() {
   document.querySelector("link[rel=icon]").href = `chrome://kumo/content/chats/${id}.svg`;
   const page = p => () => fenetre.openPreferences(p);
   document.querySelector("main").replaceChildren(
-    el("header", {}, el("img", { src: `chrome://kumo/content/chats/${id}-${sombre ? "dark" : "light"}.png`, alt: "", "data-chat": id }), el("h1", {}, mot("reglages")), langues()),
+    el("header", {}, el("img", { src: `chrome://kumo/content/chats/${id}-${sombre ? "dark" : "light"}.png`, alt: "", "data-chat": id }), el("h1", {}, mot("reglages")), defaut(), langues()),
     bloc("ciel", "", false,
       el("div", { class: "vignettes", style: "--nb: 4" }, ...Object.entries(CIELS).map(([n, [a, b]]) => appui("theme", n, { class: "vignette ciel" }, el("i", { style: `background: linear-gradient(150deg, ${a}, ${b})` }), mot(n)))),
       choix("mode", ["auto", "clair", "sombre"])),
@@ -81,3 +88,7 @@ P.addObserver("kumo.", suivi);
 Services.obs.addObserver(suivi, "intl:app-locales-changed");
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dessiner);
 addEventListener("unload", () => { P.removeObserver("kumo.", suivi); Services.obs.removeObserver(suivi, "intl:app-locales-changed"); }, { once: true });
+// De retour dans Kumo après la question de macOS, ou après un tour dans les Réglages Système.
+let vuDefaut = estDefaut();
+const revoir = () => { if (estDefaut() == vuDefaut) return; vuDefaut = estDefaut(); document.documentElement.classList.add("pose"); dessiner(); };
+addEventListener("kumo-defaut", revoir); addEventListener("focus", revoir); if (!window.kumoSafari) setInterval(() => document.hidden || revoir(), 1500);

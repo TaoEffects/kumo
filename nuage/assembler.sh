@@ -10,7 +10,7 @@ V=$(cat app/filtres/*.json | shasum | cut -c1-8 | tr a-f 1-6)
 cat > $C/Info.plist <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Kumo</string><key>CFBundleIdentifier</key><string>local.kumo.leger</string><key>CFBundleName</key><string>Kumo léger</string><key>CFBundleDisplayName</key><string>Kumo léger</string><key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3.0</string><key>CFBundleVersion</key><string>$V</string><key>CFBundleIconFile</key><string>kumo</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>NSHighResolutionCapable</key><true/><key>NSPrincipalClass</key><string>NSApplication</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string><key>CFBundleVersion</key><string>$V</string><key>CFBundleIconFile</key><string>kumo</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>NSHighResolutionCapable</key><true/><key>NSPrincipalClass</key><string>NSApplication</string>
 <key>NSCameraUsageDescription</key><string>Seuls les sites autorisés pourront utiliser la caméra.</string><key>NSBluetoothAlwaysUsageDescription</key><string>Pour se connecter à un site avec les clés d'un iPhone.</string><key>NSMicrophoneUsageDescription</key><string>Seuls les sites autorisés pourront utiliser le micro.</string>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoadsInWebContent</key><true/></dict><key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>web</string><key>CFBundleURLSchemes</key><array><string>http</string><string>https</string></array></dict></array></dict></plist>
 P

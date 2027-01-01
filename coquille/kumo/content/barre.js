@@ -393,10 +393,12 @@
   regle.font = '400 16px system-ui, "Hiragino Sans"';
   function placerRecherche() {
     const r = document.documentElement.style, x = bande.ecran + lx.but, l = ll.but;
-    const texte = regle.measureText(gURLBar.inputField.value).width;
-    // Pile la taille du texte, avec de quoi cliquer derrière. La liste de résultats, elle, a besoin d'un peu de largeur.
-    if (leger()) boite.l = Math.min(Math.max(l + 20, 600), innerWidth - 32); // une seule taille : rien à recalculer en écrivant
-    else boite.l = Math.min(Math.max(150, texte + 62, gURLBar.view.isOpen ? 280 : 0), 640, innerWidth - 32);
+    regle.font = `400 ${leger() ? 17.5 : 16}px system-ui, "Hiragino Sans"`; // la même taille que dans leger.css
+    const texte = regle.measureText(gURLBar.inputField.value || gURLBar.inputField.placeholder).width;
+    // Pile la taille du texte, autant de vide à droite qu'à gauche. La liste de résultats, elle, a besoin d'un peu de largeur.
+    let avant = 14; // les icônes que Firefox met parfois devant l'adresse
+    for (let e = champ.querySelector(".urlbar-input-box")?.previousElementSibling; e; e = e.previousElementSibling) avant += e.getBoundingClientRect().width;
+    boite.l = Math.min(Math.max(120, texte + avant + 18, gURLBar.view.isOpen ? (leger() ? 420 : 280) : 0), 640, innerWidth - 32);
     boite.g = Math.max(16, Math.min(x, innerWidth - boite.l - 16));
     r.setProperty("--k-x", x - MARGE + "px");
     r.setProperty("--k-l", l + "px");

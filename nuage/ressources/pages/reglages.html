@@ -14,7 +14,7 @@ function dessiner() {
   rang = 0; document.title = mot("reglages"); document.documentElement.lang = K.langue; const sombre = matchMedia("(prefers-color-scheme: dark)").matches;
   const chatIci = K.chat == "auto" ? { ambre: "A4", sauge: "B3", violette: "B4", nuit: "B2" }[K.theme] : K.chat;
   document.querySelector("main").replaceChildren(
-    el("header", {}, el("img", { src: `${chatIci}-${sombre ? "dark" : "light"}.png`, alt: "", "data-chat": chatIci }), el("h1", {}, mot("reglages")),
+    el("header", {}, el("img", { src: `${chatIci}-${sombre ? "dark" : "light"}.png`, alt: "", "data-chat": chatIci }), el("h1", {}, mot("reglages")), el("button", { class: "defaut", "aria-pressed": !!K.defaut, ...(K.defaut ? { disabled: "" } : {}), onclick: () => dire({ faire: "defaut" }) }, mot(K.defaut ? "defaut" : "defautMettre")),
       el("div", { class: "choix", role: "group", "aria-label": mot("langue") }, ...[["fr", "français"], ["ja", "日本語"], ["en", "english"]].map(([c, n]) => appui("langue", c, { lang: c }, n)))),
     bloc("ciel", false, el("div", { class: "vignettes", style: "--nb: 4" }, ...Object.entries(CIELS).map(([n, [a, b]]) => appui("theme", n, { class: "vignette ciel" }, el("i", { style: `background: linear-gradient(150deg, ${a}, ${b})` }), mot(n)))), choix("mode", ["auto", "clair", "sombre"])),
     bloc("chat", false, el("div", { class: "vignettes chats", style: "--nb: 4" }, appui("chat", "auto", { class: "vignette chat", title: mot("chatAuto"), "aria-label": mot("chatAuto") }, el("i", { class: "auto", lang: "ja" }, "雲")), ...CHATS.map((c, i) => appui("chat", c, { class: "vignette chat", "aria-label": `${mot("chat")} ${i + 1}` }, el("i", { style: `background-image: url(${c}-dock.png)` }))))),
@@ -22,5 +22,5 @@ function dessiner() {
     bloc("lecture", false, ...(K.aDixten ? [bascule("dixten", "dixtenPhrase", K.dixten, () => dire({ faire: "dixten" }))] : []), bascule("pubs", "pubsPhrase", K.pubs, () => dire({ pubs: true }))),
     bloc("coffre", true, ...(K.autre ? [el("div", { class: "choix moteur", role: "group" }, ...["safari", "firefox"].map(m => el("button", { "aria-pressed": m == "safari", onclick: () => { if (m == "firefox") dire({ moteur: m }); } }, K.minuscules ? m : m[0].toUpperCase() + m.slice(1))))] : []), el("div", { class: "liens" }, ...[["historique"], ["favoris"], ["motsApple", { faire: "motsdepasse" }], ["telechargements"]].filter(([n]) => !(K.doigt && n == "motsApple")).map(([n, m]) => el("button", { onclick: () => dire(m ?? { faire: n }) }, mot(n))))));
 }
-dessiner(); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dessiner);
+dessiner(); addEventListener("kumo-defaut", () => { document.documentElement.classList.add("pose"); dessiner(); }); matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dessiner);
 </script></body></html>

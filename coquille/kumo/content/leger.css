@@ -25,12 +25,13 @@
   /* Onglets : plus larges, avec une vraie croix. */
   .tabbrowser-tab { &:not([pinned])[fadein] { min-width: 108px !important; } &[pinned] { width: 52px; } }
   .tabbrowser-tab[selected] .tab-close-button { width: 38px !important; height: 38px !important; padding: 12px !important; border-radius: 19px !important; margin-inline-end: -4px !important; opacity: .8; }
-  .tabbrowser-tab:not([selected]):hover { & .tab-icon-stack { opacity: 1 !important; scale: 1 !important; } & .tab-close-button { display: none !important; } }
+  .tabbrowser-tab:not([selected]) { & .tab-icon-stack { opacity: 1 !important; scale: 1 !important; } & .tab-close-button { display: none !important; } } /* jamais de croix cachée : le doigt n'a pas de survol */
   .k-nombre { height: 32px; min-width: 34px; border-radius: 16px; line-height: 32px; font-size: 14px; }
 
   /* Page : quatre coins peints par-dessus. Un vrai découpage arrondi serait refait à chaque image, surtout en vidéo. */
   #tabbrowser-tabbox { border-radius: 0 !important; box-shadow: none !important; }
   :root:not([inDOMFullscreen], [inFullscreen], [k-transparence]) #tabbrowser-tabbox::after { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: 0 0 0 12px var(--l-cadre); pointer-events: none; z-index: 4; }
+  :root[inFullscreen]:not([inDOMFullscreen], [k-transparence]) #tabbrowser-tabbox::after { content: ""; position: absolute; inset: 0 !important; height: auto !important; border-radius: 18px 18px 0 0 !important; background: none !important; box-shadow: 0 0 0 12px var(--l-cadre) !important; pointer-events: none; z-index: 4; } /* écran carré : pas de coins noirs en bas, et le haut arrondi sous la barre */
   #k-voile { transition: none; }
 
   /* Recherche et menus. */
